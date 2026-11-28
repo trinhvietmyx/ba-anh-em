@@ -82,6 +82,41 @@ test('the production menu adapter reads the real API by default', async (t) => {
   assert.equal(fetch.mock.calls[0].arguments[1].credentials, 'same-origin');
 });
 
+test('the category adapter uses the menu catalog and writes with CSRF', async (t) => {
+  const category = {
+    id: 'category-1',
+    name: 'Món mùa đông',
+    slug: 'mon-mua-dong',
+    sortOrder: 2,
+    isActive: true,
+  };
+  const fetch = t.mock.method(globalThis, 'fetch', async (_url, init) =>
+    init.method === 'PATCH'
+      ? Response.json({ ...category, ...JSON.parse(init.body) })
+      : Response.json({ items: [category] }),
+  );
+  const { menuApi } = await vite.ssrLoadModule('/src/api/menu-api.ts');
+  assert.deepEqual(await menuApi.listCategories(), [category]);
+  const { id, ...fields } = category;
+  const updated = await menuApi.saveCategory(
+    { ...fields, isActive: false },
+    'csrf-fixture',
+    id,
+  );
+  assert.equal(updated.isActive, false);
+
+  const [[listPath], [patchPath, patchOptions]] = fetch.mock.calls.map(
+    (call) => call.arguments,
+  );
+  assert.equal(listPath, '/api/v1/ops/menu-categories');
+  assert.equal(patchPath, '/api/v1/ops/menu-categories/category-1');
+  assert.equal(patchOptions.method, 'PATCH');
+  assert.equal(
+    new Headers(patchOptions.headers).get('X-CSRF-Token'),
+    'csrf-fixture',
+  );
+});
+
 test('the production login request leaves role selection to the backend', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async () =>
     Response.json({ location: '/van-hanh' }, { status: 201 }),

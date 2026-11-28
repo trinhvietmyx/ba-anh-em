@@ -30,7 +30,14 @@ def begin_reservation_write(conn: Db) -> None:
     """)
 
 
-def find_open_tables(conn: Db, start: datetime, end: datetime, guests: int) -> list[Row]:
+def find_open_tables(
+    conn: Db,
+    start: datetime,
+    end: datetime,
+    guests: int,
+    *,
+    exclude_reservation: UUID | None = None,
+) -> list[Row]:
     return conn.execute(
         """
         SELECT t.id, t.code, t.seats
@@ -40,13 +47,14 @@ def find_open_tables(conn: Db, start: datetime, end: datetime, guests: int) -> l
           AND NOT EXISTS (
             SELECT 1 FROM table_allocations ta JOIN reservations r ON r.id = ta.reservation_id
             WHERE ta.dining_table_id = t.id
+              AND (%s::uuid IS NULL OR ta.reservation_id <> %s)
               AND ta.state IN ('held', 'committed')
               AND ta.occupied_during && tstzrange(%s, %s, '[)')
               AND (ta.state = 'committed' OR r.hold_until > clock_timestamp())
           )
         ORDER BY t.seats, t.code
     """,
-        (guests, start, end),
+        (guests, exclude_reservation, exclude_reservation, start, end),
     ).fetchall()
 
 
@@ -397,6 +405,7 @@ def list_reservations(
     status: str | None,
     cursor: UUID | None,
     limit: int,
+    pending_changes: bool = False,
 ) -> list[Row]:
     start, end = window or (None, None)
     return conn.execute(
@@ -411,6 +420,10 @@ def list_reservations(
             CASE WHEN r.status = 'pending' AND r.hold_until <= clock_timestamp()
                  THEN 'cancelled' ELSE r.status END
           ) = %(status)s)
+          AND (NOT %(pending_changes)s OR EXISTS (
+              SELECT 1 FROM reservation_change_requests c
+              WHERE c.reservation_id = r.id AND c.status = 'pending'
+          ))
           AND (%(cursor)s::uuid IS NULL OR (r.starts_at, r.id) > (
             SELECT starts_at, id FROM reservations WHERE id = %(cursor)s
           ))
@@ -425,6 +438,7 @@ def list_reservations(
             "status": status,
             "cursor": cursor,
             "limit": limit,
+            "pending_changes": pending_changes,
         },
     ).fetchall()
 

@@ -62,11 +62,23 @@ export function LiveOpsList() {
   const q = (params.get('q') ?? '').trim().slice(0, 64);
   const location = useLocation();
   const staff = useOutletContext<StaffSession>();
-  const filters = { date: q ? undefined : date, time, status, q };
+  const mayManageChanges = staff.permissions.includes(
+    'reservations.write_changes',
+  );
+  const pendingChanges =
+    mayManageChanges && params.get('changes') === 'pending';
+  const filters = {
+    date: q || pendingChanges ? undefined : date,
+    time: pendingChanges ? undefined : time,
+    status: pendingChanges ? undefined : status,
+    hasPendingChange: pendingChanges || undefined,
+    q,
+  };
   const list = useInfiniteQuery({
     ...liveQuerySettings,
     queryKey: [...opsBookingKey, 'list', filters],
-    enabled: Boolean(date || q),
+    enabled: Boolean(date || q || pendingChanges),
+    refetchInterval: pendingChanges ? 30_000 : false,
     initialPageParam: '',
     queryFn: ({ signal, pageParam }) =>
       operationsApi.list({ ...filters, cursor: pageParam }, signal),
@@ -103,32 +115,48 @@ export function LiveOpsList() {
         }
       />
       <div className="ops-filters" role="group" aria-label="Bộ lọc lượt đặt">
-        <DateField
-          value={date}
-          onChange={(value) => setFilter('date', value)}
-        />
-        <TimeField
-          value={time}
-          onChange={(value) => setFilter('time', value)}
-          all
-          allowCustom
-          options={liveTimes}
-        />
-        <label className="field ops-field">
-          <span>Trạng thái</span>
-          <select
-            className="input"
-            value={status ?? ''}
-            onChange={(event) => setFilter('status', event.target.value)}
+        {mayManageChanges && (
+          <button
+            className={pendingChanges ? 'button' : 'button secondary'}
+            type="button"
+            aria-pressed={pendingChanges}
+            onClick={() =>
+              setFilter('changes', pendingChanges ? '' : 'pending')
+            }
           >
-            <option value="">Tất cả trạng thái</option>
-            {Object.entries(bookingLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+            Yêu cầu đổi/hủy đang chờ
+          </button>
+        )}
+        {!pendingChanges && (
+          <>
+            <DateField
+              value={date}
+              onChange={(value) => setFilter('date', value)}
+            />
+            <TimeField
+              value={time}
+              onChange={(value) => setFilter('time', value)}
+              all
+              allowCustom
+              options={liveTimes}
+            />
+            <label className="field ops-field">
+              <span>Trạng thái</span>
+              <select
+                className="input"
+                value={status ?? ''}
+                onChange={(event) => setFilter('status', event.target.value)}
+              >
+                <option value="">Tất cả trạng thái</option>
+                {Object.entries(bookingLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <form onSubmit={search} className="ops-search-form">
           <label className="field ops-field">
             <span>Mã đặt chỗ</span>
@@ -149,7 +177,7 @@ export function LiveOpsList() {
           </button>
         </form>
       </div>
-      {!date && !q ? (
+      {!date && !q && !pendingChanges ? (
         <Empty title="Chọn ngày để xem lượt đặt" />
       ) : list.isPending ? (
         <Loading label="Đang tải lượt đặt…" />
@@ -166,13 +194,21 @@ export function LiveOpsList() {
         >
           <div className="ops-results-head">
             <h2 id="ops-live-bookings">
-              {q ? 'Kết quả tìm theo mã' : displayDate(date)}
+              {pendingChanges
+                ? 'Yêu cầu đang chờ'
+                : q
+                  ? 'Kết quả tìm theo mã'
+                  : displayDate(date)}
             </h2>
             <span role="status">{items.length} lượt đặt</span>
           </div>
           {!items.length ? (
             <Empty
-              title="Không tìm thấy lượt đặt"
+              title={
+                pendingChanges
+                  ? 'Không có yêu cầu đang chờ'
+                  : 'Không tìm thấy lượt đặt'
+              }
               action={
                 <button
                   type="button"
@@ -207,7 +243,7 @@ export function LiveOpsList() {
                     <th scope="row">
                       <Link
                         className="ops-table-link"
-                        to={`${bookingsPath}/${encodeURIComponent(booking.id)}`}
+                        to={`${bookingsPath}/${encodeURIComponent(booking.id)}${pendingChanges ? '/doi-huy' : ''}`}
                         state={{ listSearch: location.search }}
                       >
                         {booking.code ?? booking.id}
@@ -216,7 +252,9 @@ export function LiveOpsList() {
                     </th>
                     <td data-label="Dùng bữa">
                       <span className="ops-time">{booking.time}</span>
-                      {q && <small>{displayDate(booking.date)}</small>}
+                      {(q || pendingChanges) && (
+                        <small>{displayDate(booking.date)}</small>
+                      )}
                     </td>
                     <td data-label="Số khách">{booking.guests} khách</td>
                     <td data-label="Đặt chỗ">
@@ -263,6 +301,11 @@ const historyLabels: Record<string, string> = {
   hold_expired: 'Hết hạn giữ bàn',
   deposit_verified: 'Đã đối chiếu tiền cọc',
   deposit_exception: 'Khoản cọc cần xử lý',
+  change_requested: 'Khách yêu cầu đổi/hủy',
+  cancel_approved: 'Đã duyệt hủy đặt bàn',
+  cancel_rejected: 'Đã từ chối hủy đặt bàn',
+  reschedule_approved: 'Đã duyệt đổi lịch',
+  reschedule_rejected: 'Đã từ chối đổi lịch',
   ...actionLabels,
 };
 const eventDateFormat = new Intl.DateTimeFormat('vi-VN', {
@@ -308,6 +351,17 @@ export function LiveOpsDetail() {
             staff={staff}
             refreshFailed={detail.isError}
           />
+          {staff.permissions.includes('reservations.write_changes') && (
+            <div>
+              <Link
+                className="button secondary"
+                to={`${bookingsPath}/${encodeURIComponent(id)}/doi-huy`}
+                state={{ listSearch: back?.listSearch }}
+              >
+                Xem yêu cầu đổi/hủy
+              </Link>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -510,7 +564,8 @@ function ReservationDetail({
         >
           <form className="ops-stack" onSubmit={(event) => void submit(event)}>
             <p>
-              {booking.code ?? booking.id} · {booking.time} · {booking.guests} khách
+              {booking.code ?? booking.id} · {booking.time} · {booking.guests}{' '}
+              khách
             </p>
             {decision.action === 'mark_no_show' && (
               <label className="ops-check">
