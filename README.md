@@ -4,7 +4,7 @@
 
 <h1 align="center">Nhà hàng Ba Anh Em</h1>
 
-<p align="center">Đặt bàn theo khung giờ, chọn món trước và quản lý phục vụ tại nhà hàng.</p>
+<p align="center">Website đặt bàn, chọn món trước và quản lý phục vụ tại nhà hàng món Việt.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-19-167D91?logo=react&amp;logoColor=white" alt="React 19">
@@ -15,46 +15,150 @@
 </p>
 
 <p align="center">
-  <a href="#giao-dien">Xem giao diện</a> ·
-  <a href="#kien-truc">Kiến trúc</a> ·
+  <a href="#demo">Xem hành trình</a> ·
+  <a href="#giao-dien">Bộ ảnh giao diện</a> ·
   <a href="#cai-dat">Chạy trên máy</a> ·
-  <a href="#api">Khám phá API</a> ·
-  <a href="#tai-lieu">Tài liệu đồ án</a>
+  <a href="#kien-truc">Kiến trúc</a> ·
+  <a href="#api">API</a> ·
+  <a href="#kiem-thu">Kiểm thử</a> ·
+  <a href="#ho-so">Hồ sơ đồ án</a>
 </p>
 
 ---
 
-## Tổng quan
+<a name="demo"></a>
 
-Khách có thể xem thực đơn, kiểm tra giờ còn bàn, gửi yêu cầu đặt chỗ và chọn món trước khi đến. Nhân viên theo dõi lượt đặt, sơ đồ bàn, phiếu bếp và cọc VietQR trên khu vực vận hành. Trợ lý Groq tư vấn món từ thực đơn công bố và hỗ trợ khách đặt bàn qua chat.
+## Từ lúc đặt bàn đến khi bếp chuẩn bị
 
-| Vai trò | Có thể trải nghiệm |
+Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc theo mã lượt. Nhân viên xem lượt trên sơ đồ bàn, đối chiếu cọc và chuyển thông tin món cho bếp. Quản lý xem số lượt, tình trạng sử dụng bàn, cọc đã xác minh và món được đặt nhiều trong từng kỳ.
+
+<table>
+  <tr>
+    <th>Chọn khung giờ</th>
+    <th>Chọn món trước</th>
+    <th>Sơ đồ bàn theo khung giờ</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/04-chon-khung-gio.jpg"><img src="docs/design/screenshots/readme/04-chon-khung-gio.jpg" alt="Chọn khung giờ" width="265"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/07-chon-mon-truoc.jpg"><img src="docs/design/screenshots/readme/07-chon-mon-truoc.jpg" alt="Chọn món trước" width="265"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/12-so-do-ban.jpg"><img src="docs/design/screenshots/readme/12-so-do-ban.jpg" alt="Sơ đồ bàn theo khung giờ" width="265"></a></td>
+  </tr>
+</table>
+
+**Thử một lượt hoàn chỉnh**
+
+1. Vào **Đặt bàn**, chọn ngày, giờ, số khách và gửi yêu cầu. Lưu mã lượt hoặc mở lại kết quả trong cùng phiên.
+2. Mở **Chọn món trước**, thêm món rồi lưu. Màn **Đặt cọc VietQR** hiển thị số tiền, hạn chuyển và nội dung đối chiếu khi đã cấu hình tài khoản nhận.
+3. Đăng nhập vận hành bằng tài khoản có quyền. Mở **Đặt chỗ** và **Sơ đồ bàn** theo ngày, giờ của lượt vừa tạo. Ở **Đối chiếu cọc**, kiểm tra bằng chứng giao dịch rồi lưu kết quả.
+4. Mở **Chuẩn bị bếp** để đổi tiến độ phiếu. Dùng **Báo cáo** để xem lại lượt và tiền cọc trong kỳ.
+
+| Vai trò | Chức năng chính |
 | --- | --- |
-| Khách hàng | Xem món, đặt bàn qua web hoặc chat, lưu món trước và tra lại lượt đã tạo. |
-| Nhân viên | Tra cứu lượt, phân bàn, cập nhật kết quả phục vụ và đối chiếu cọc theo quyền. |
-| Bếp | Xem món cần chuẩn bị theo giờ phục vụ và cập nhật tiến độ. |
-| Quản lý | Cập nhật thực đơn, theo dõi lượt đặt, mức sử dụng bàn và báo cáo theo kỳ. |
-| Quản trị viên | Quản lý tài khoản nhân sự và quyền truy cập. |
+| Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, lưu món, xem kết quả và cọc |
+| Nhân viên | Theo dõi lượt, phân bàn, cập nhật phục vụ và đối chiếu cọc theo quyền |
+| Bếp | Xem phiếu đặt món theo ca và cập nhật tiến độ chuẩn bị |
+| Quản lý | Cập nhật thực đơn, theo dõi hoạt động phục vụ và xem báo cáo |
+| Quản trị viên | Xem, cấp và duyệt tài khoản nhân sự |
 
 <a name="giao-dien"></a>
 
 ## Bộ ảnh giao diện
 
-### Trang chủ
+Ảnh chụp ứng dụng chạy với FastAPI, PostgreSQL và dữ liệu minh họa. Ảnh VietQR chứa mã dùng để trình diễn. Nhấp ảnh để mở bản đầy đủ.
 
-[![Trang chủ Ba Anh Em trên desktop](docs/design/screenshots/trang-chu-desktop.png)](docs/design/screenshots/trang-chu-desktop.png)
+[![Trang chủ Nhà hàng Ba Anh Em](docs/design/screenshots/readme/01-trang-chu.jpg)](docs/design/screenshots/readme/01-trang-chu.jpg)
 
 <details>
-<summary><strong>Desktop · Thực đơn và đặt bàn</strong></summary>
+<summary><strong>Khách hàng · Thực đơn và đặt chỗ</strong></summary>
 
 <table>
   <tr>
     <th>Thực đơn</th>
-    <th>Chọn ngày và khung giờ</th>
+    <th>Chi tiết món</th>
   </tr>
   <tr>
-    <td><a href="docs/design/screenshots/thuc-don-desktop.png"><img src="docs/design/screenshots/thuc-don-desktop.png" alt="Thực đơn trên desktop" width="460"></a></td>
-    <td><a href="docs/design/screenshots/dat-ban-desktop.png"><img src="docs/design/screenshots/dat-ban-desktop.png" alt="Màn chọn khung giờ trên desktop" width="460"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/02-thuc-don.jpg"><img src="docs/design/screenshots/readme/02-thuc-don.jpg" alt="Thực đơn" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/03-chi-tiet-mon.jpg"><img src="docs/design/screenshots/readme/03-chi-tiet-mon.jpg" alt="Chi tiết món" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>Chọn khung giờ</th>
+    <th>Kiểm tra trước khi gửi</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/04-chon-khung-gio.jpg"><img src="docs/design/screenshots/readme/04-chon-khung-gio.jpg" alt="Chọn khung giờ" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/05-kiem-tra-yeu-cau.jpg"><img src="docs/design/screenshots/readme/05-kiem-tra-yeu-cau.jpg" alt="Kiểm tra trước khi gửi" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>Kết quả đặt bàn</th>
+    <th>Chọn món trước</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/06-ket-qua-dat-ban.jpg"><img src="docs/design/screenshots/readme/06-ket-qua-dat-ban.jpg" alt="Kết quả đặt bàn" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/07-chon-mon-truoc.jpg"><img src="docs/design/screenshots/readme/07-chon-mon-truoc.jpg" alt="Chọn món trước" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>VietQR minh họa</th>
+    <th>Đặt bàn trong hội thoại</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/08-dat-coc-minh-hoa.jpg"><img src="docs/design/screenshots/readme/08-dat-coc-minh-hoa.jpg" alt="VietQR minh họa" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/09-tro-ly-dat-ban.jpg"><img src="docs/design/screenshots/readme/09-tro-ly-dat-ban.jpg" alt="Đặt bàn trong hội thoại" width="448"></a></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><strong>Nhân viên và bếp · Đặt chỗ, phân bàn, đối chiếu cọc</strong></summary>
+
+<table>
+  <tr>
+    <th>Đăng nhập vận hành</th>
+    <th>Danh sách đặt chỗ</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/10-dang-nhap-van-hanh.jpg"><img src="docs/design/screenshots/readme/10-dang-nhap-van-hanh.jpg" alt="Đăng nhập vận hành" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/11-danh-sach-dat-cho.jpg"><img src="docs/design/screenshots/readme/11-danh-sach-dat-cho.jpg" alt="Danh sách đặt chỗ" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>Sơ đồ bàn theo khung giờ</th>
+    <th>Chi tiết lượt đặt</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/12-so-do-ban.jpg"><img src="docs/design/screenshots/readme/12-so-do-ban.jpg" alt="Sơ đồ bàn theo khung giờ" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/14-chi-tiet-luot-dat.jpg"><img src="docs/design/screenshots/readme/14-chi-tiet-luot-dat.jpg" alt="Chi tiết lượt đặt" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>Biểu mẫu đối chiếu cọc</th>
+    <th>Phiếu chuẩn bị bếp</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/13-doi-chieu-coc.jpg"><img src="docs/design/screenshots/readme/13-doi-chieu-coc.jpg" alt="Biểu mẫu đối chiếu cọc" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/15-chuan-bi-bep.jpg"><img src="docs/design/screenshots/readme/15-chuan-bi-bep.jpg" alt="Phiếu chuẩn bị bếp" width="448"></a></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><strong>Quản lý và quản trị · Báo cáo, danh mục và quyền truy cập</strong></summary>
+
+<table>
+  <tr>
+    <th>Báo cáo theo kỳ</th>
+    <th>Quản trị thực đơn</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/16-bao-cao.jpg"><img src="docs/design/screenshots/readme/16-bao-cao.jpg" alt="Báo cáo theo kỳ" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/17-quan-tri-thuc-don.jpg"><img src="docs/design/screenshots/readme/17-quan-tri-thuc-don.jpg" alt="Quản trị thực đơn" width="448"></a></td>
+  </tr>
+  <tr>
+    <th>Duyệt tài khoản nhân sự</th>
+    <th>Swagger API</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/readme/18-tai-khoan-nhan-su.jpg"><img src="docs/design/screenshots/readme/18-tai-khoan-nhan-su.jpg" alt="Duyệt tài khoản nhân sự" width="448"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/22-swagger-api.jpg"><img src="docs/design/screenshots/readme/22-swagger-api.jpg" alt="Swagger API" width="448"></a></td>
   </tr>
 </table>
 
@@ -70,52 +174,30 @@ Khách có thể xem thực đơn, kiểm tra giờ còn bàn, gửi yêu cầu 
     <th>Đặt bàn</th>
   </tr>
   <tr>
-    <td><a href="docs/design/screenshots/trang-chu-mobile.png"><img src="docs/design/screenshots/trang-chu-mobile.png" alt="Trang chủ trên điện thoại" width="210"></a></td>
-    <td><a href="docs/design/screenshots/thuc-don-mobile.png"><img src="docs/design/screenshots/thuc-don-mobile.png" alt="Thực đơn trên điện thoại" width="210"></a></td>
-    <td><a href="docs/design/screenshots/dat-ban-mobile.png"><img src="docs/design/screenshots/dat-ban-mobile.png" alt="Đặt bàn trên điện thoại" width="210"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/19-mobile-trang-chu.jpg"><img src="docs/design/screenshots/readme/19-mobile-trang-chu.jpg" alt="Trang chủ" width="220"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/20-mobile-thuc-don.jpg"><img src="docs/design/screenshots/readme/20-mobile-thuc-don.jpg" alt="Thực đơn" width="220"></a></td>
+    <td align="center"><a href="docs/design/screenshots/readme/21-mobile-dat-ban.jpg"><img src="docs/design/screenshots/readme/21-mobile-dat-ban.jpg" alt="Đặt bàn" width="220"></a></td>
   </tr>
 </table>
 
 </details>
 
-<a name="kien-truc"></a>
-
-## Kiến trúc và luồng đặt bàn
-
-```mermaid
-flowchart LR
-    Web["React + Vite"] -->|"/api/v1"| API["FastAPI"]
-    API --> DB[("PostgreSQL")]
-    API -->|"Tư vấn thực đơn"| Groq["Groq"]
-    API -.->|"Tạo đường dẫn QR"| VietQR["VietQR"]
-    Web -->|"Hiển thị QR"| VietQR
-```
-
-1. Khách chọn giờ còn chỗ và xác nhận gửi lượt từ web hoặc chat.
-2. FastAPI kiểm tra sức chứa và giữ bàn. PostgreSQL chặn việc giữ cùng bàn cho hai lượt chồng giờ.
-3. Khách lưu món đặt trước, nhận mã VietQR và xem trạng thái. Nhân viên đối chiếu theo số tiền và nội dung chuyển khoản.
-
-| Thư mục | Nội dung |
-| --- | --- |
-| [`frontend/`](frontend/) | Trang khách, màn vận hành và client API |
-| [`backend/`](backend/) | FastAPI, phiên, phân quyền, nghiệp vụ, migration Alembic và pytest |
-| [`database/seed/`](database/seed/) | Dữ liệu thực đơn mẫu |
-| [`docs/`](docs/README.md) | Đề bài, hồ sơ, thiết kế và kế hoạch |
-
 <a name="cai-dat"></a>
 
-## Chạy trên máy
+## Cài đặt và khởi chạy
 
-Cần Node.js 24 cùng npm 11 cho frontend và Docker Compose hoặc PostgreSQL sẵn có cho backend.
+Cần **Node.js 24.16 trở lên trong dòng 24**, **npm 11** và **Docker Compose**. Nếu đã có PostgreSQL, xem cách chạy FastAPI trực tiếp ở phần bên dưới.
 
-1. Sao chép [`.env.example`](.env.example) thành `.env` ở thư mục gốc và điền `POSTGRES_PASSWORD`. Đặt `DEMO_ACCOUNT_PASSWORD` có ít nhất 12 ký tự nếu cần nạp tài khoản mẫu.
-2. Khởi động PostgreSQL và FastAPI. API tự chạy Alembic và nạp dữ liệu mẫu.
+### Chạy với Docker Compose
+
+1. Sao chép [`.env.example`](.env.example) thành `.env` ở thư mục gốc và điền `POSTGRES_PASSWORD`. Đặt `DEMO_ACCOUNT_PASSWORD` có ít nhất 12 ký tự nếu cần sinh các tài khoản mẫu.
+2. Khởi động PostgreSQL và FastAPI. Backend tự chạy migration Alembic và nạp dữ liệu mẫu.
 
    ```bash
    docker compose up -d --build
    ```
 
-3. Chạy frontend trong terminal khác.
+3. Mở terminal khác và chạy website.
 
    ```bash
    cd frontend
@@ -124,45 +206,127 @@ Cần Node.js 24 cùng npm 11 cho frontend và Docker Compose hoặc PostgreSQL 
    ```
 
 <p align="center">
-  <a href="http://127.0.0.1:5173/">Mở website</a> ·
+  <a href="http://127.0.0.1:5173/">Website khách hàng</a> ·
   <a href="http://127.0.0.1:5173/van-hanh/dang-nhap">Đăng nhập vận hành</a> ·
   <a href="http://127.0.0.1:8000/docs">Swagger</a>
 </p>
 
-Để xem giao diện dùng dữ liệu mẫu, chạy `npm run dev -- --mode demo` trong `frontend/`. Cách chạy FastAPI trực tiếp và danh sách tài khoản mẫu có trong [hướng dẫn chạy MVP](docs/ai/notes/2026-11-28-chay-mvp.md).
+<details>
+<summary><strong>Chạy FastAPI trực tiếp với PostgreSQL sẵn có</strong></summary>
 
-### Tích hợp và triển khai
+Vào `backend/`, tạo và kích hoạt môi trường Python riêng. Cấu hình `DATABASE_URL`, rồi chạy theo thứ tự sau.
 
-| Tích hợp | Cấu hình |
+```bash
+python -m pip install -r requirements.txt
+python -m alembic upgrade head
+python -m app.db.seed
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+</details>
+
+- Tài khoản mẫu dùng các tên `demo-employee`, `demo-kitchen`, `demo-manager` và `demo-admin`. Mật khẩu lấy từ giá trị đã dùng khi seed.
+- Chạy `npm run dev -- --mode demo` trong `frontend/` để mở bản xem thử dùng dữ liệu mẫu.
+- [Hướng dẫn cấu hình, tài khoản và cách kiểm thử trên máy](docs/ai/notes/2026-11-28-chay-mvp.md)
+
+### Biến môi trường tích hợp
+
+| Nhóm | Biến sử dụng |
 | --- | --- |
-| **Groq** | `GROQ_API_KEY` và `GROQ_MODEL` ở backend |
-| **VietQR** | `VIETQR_BANK`, `VIETQR_ACCOUNT_NUMBER` và `VIETQR_ACCOUNT_NAME` |
-| **Vercel** | Root Directory là `frontend`. `BAE_API_ORIGIN` trỏ đến FastAPI qua HTTPS. Backend dùng `APP_ORIGIN` của website và `COOKIE_SECURE=1`. |
+| Database | `DATABASE_URL` hoặc nhóm `POSTGRES_*` khi dùng Docker Compose |
+| Phiên web | `APP_ORIGIN` là origin của website. Đặt `COOKIE_SECURE=1` khi chạy qua HTTPS. |
+| Groq | `GROQ_API_KEY` và `GROQ_MODEL` ở backend |
+| VietQR | `VIETQR_BANK`, `VIETQR_ACCOUNT_NUMBER`, `VIETQR_ACCOUNT_NAME` và `VIETQR_DEPOSIT_AMOUNT` nếu thay mức cọc mẫu |
+| Frontend | `BAE_API_ORIGIN` trỏ tới FastAPI. Proxy trên máy mặc định dùng cổng 8000. |
 
-URL demo công khai sẽ được bổ sung sau khi triển khai. [Hướng dẫn cấu hình tích hợp](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
+<a name="kien-truc"></a>
+
+## Công nghệ và kiến trúc
+
+```mermaid
+flowchart LR
+    Guest["Khách và nhân sự"] --> Web["React + Vite"]
+    Web -->|"/api/v1"| API["FastAPI · Pydantic"]
+    API --> DB[("PostgreSQL · Alembic")]
+    API -->|"Tư vấn từ thực đơn"| Groq["Groq"]
+    API -.->|"Cấp đường dẫn QR"| QR["VietQR"]
+    Web -->|"Tải ảnh QR"| QR
+```
+
+### Luồng đặt bàn và xác nhận cọc
+
+```mermaid
+sequenceDiagram
+    actor Khach as Khách
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    actor NV as Nhân viên
+    Khach->>API: Kiểm tra khung, gửi yêu cầu đặt bàn
+    API->>DB: Kiểm lại sức chứa và giữ bàn trong giao dịch
+    DB-->>API: Bàn được giữ hoặc trả xung đột
+    API-->>Khach: Mã đặt bàn và trạng thái
+    Khach->>API: Lưu món và yêu cầu VietQR
+    API-->>Khach: Số tiền, hạn cọc và mã tham chiếu
+    NV->>API: Đối chiếu giao dịch
+    API->>DB: Ghi kết quả và xác nhận lượt đủ điều kiện
+```
+
+- PostgreSQL kiểm soát các khoảng giữ bàn chồng giờ. Khóa idempotency giúp khôi phục kết quả khi khách gửi lại yêu cầu.
+- Quyền vận hành được kiểm tra tại API. Yêu cầu ghi từ phiên đang đăng nhập kèm thông tin CSRF.
+- Giá món và số tiền cọc lấy từ dữ liệu backend. Báo cáo tách tiền cọc đã xác minh khỏi giá trị món của lượt hoàn thành.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [`frontend/`](frontend/) | Trang khách, khu vực vận hành và client API |
+| [`backend/`](backend/) | FastAPI, nghiệp vụ, phân quyền, Alembic và pytest |
+| [`database/seed/`](database/seed/) | Dữ liệu thực đơn mẫu |
+| [`docs/`](docs/README.md) | Đề bài, hồ sơ, thiết kế và kế hoạch |
 
 <a name="api"></a>
 
-## API và kiểm thử
+## API
 
-| Method | Đường dẫn | Chức năng |
+Mở [Swagger trên máy](http://127.0.0.1:8000/docs) để xem schema và thử yêu cầu. Các đường dẫn dưới đây dùng tiền tố `/api/v1`.
+
+| Method | Đường dẫn sau tiền tố | Chức năng |
 | --- | --- | --- |
-| GET | `/api/v1/menu-items` | Xem thực đơn công bố |
-| GET | `/api/v1/availability-slots` | Kiểm tra khung giờ theo ngày và số khách |
-| POST | `/api/v1/reservations` | Tạo lượt đặt bàn |
-| PUT | `/api/v1/reservations/{code}/preorders` | Lưu món đặt trước |
-| POST | `/api/v1/chat/messages` | Tư vấn món hoặc chuẩn bị xác nhận đặt bàn |
-| GET | `/api/v1/ops/reports` | Báo cáo theo kỳ cho tài khoản có quyền |
+| GET | `/health/ready` | Kiểm tra kết nối và dữ liệu nền |
+| GET | `/menu-items` | Đọc thực đơn công bố |
+| GET | `/availability-slots` | Tra khung giờ theo ngày và số khách |
+| POST | `/reservations` | Tạo lượt đặt bàn |
+| PUT | `/reservations/{code}/preorders` | Lưu món đặt trước |
+| POST | `/reservations/{code}/deposits` | Cấp khoản cọc và đường dẫn VietQR |
+| POST | `/chat/messages` | Tư vấn món hoặc chuẩn bị xác nhận đặt bàn |
+| GET | `/ops/floorplans` | Xem sơ đồ bàn theo khung giờ |
+| GET | `/ops/kitchen/preparations` | Đọc phiếu chuẩn bị bếp |
+| GET | `/ops/reports` | Tổng hợp báo cáo theo kỳ |
 
-Trong `frontend/`, chạy `npm run lint`, `npm run typecheck`, `npm test` và `npm run build`. Trong `backend/`, cài `requirements-dev.txt`, cấu hình `TEST_DATABASE_URL`, rồi chạy `python -m ruff check .` và `python -m pytest`.
+[Đặc tả request, response, quyền và lỗi](docs/design/2026-11-28-thiet-ke-api.md)
 
-<a name="tai-lieu"></a>
+<a name="kiem-thu"></a>
 
-## Tài liệu đồ án
+## Kiểm thử và triển khai
 
-- [Đề bài](docs/requirements/yeu-cau-de-tai.txt)
-- [Phân tích đề tài](docs/design/2026-11-28-phan-tich-de-tai.md)
-- [Thiết kế PostgreSQL và ERD](docs/design/2026-11-28-thiet-ke-co-so-du-lieu.md)
-- [Thiết kế API](docs/design/2026-11-28-thiet-ke-api.md)
-- [Kế hoạch triển khai](docs/ai/plans/2026-11-28-ke-hoach-trien-khai.md)
-- [README bản NestJS trong lịch sử Git](https://github.com/trinhvietmyx/ba-anh-em/blob/6434e5945b7cff8e81df6d0148dc070e7fd2d420/README.md)
+| Lớp | Lệnh kiểm tra |
+| --- | --- |
+| Frontend | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` trong `frontend/` |
+| Backend | Cài `requirements-dev.txt` rồi chạy `python -m ruff check .` và `python -m pytest` trong `backend/` |
+| PostgreSQL | Đặt `TEST_DATABASE_URL` trỏ tới database kiểm thử. Bộ test tạo schema riêng để chạy migration và dữ liệu mẫu. |
+
+Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ và ngữ cảnh xác nhận đặt qua chat. Tích hợp Groq trong kiểm thử dùng phản hồi giả lập.
+
+Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng giờ tranh bàn cuối nhận lần lượt một kết quả `201` và một kết quả `409`. Gửi lại cùng khóa trả cùng mã lượt, phiên khách khác nhận `404`, và tổng tiền món được tính từ đơn giá tại backend.
+
+**Vercel.** Chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần PostgreSQL, `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. Cấu hình Groq và VietQR trước khi nghiệm thu công khai. URL demo sẽ bổ sung sau khi triển khai. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
+
+<a name="ho-so"></a>
+
+## Hồ sơ đồ án
+
+- [Đề bài và mốc nộp](docs/requirements/yeu-cau-de-tai.txt) · [Yêu cầu báo cáo cuối kỳ](docs/reports/yeu-cau-bao-cao-cuoi-ky.txt) · [Hồ sơ nhóm NOOB](docs/reports/ho-so-du-an/)
+- [Phân tích đề tài](docs/design/2026-11-28-phan-tich-de-tai.md) · [Thiết kế PostgreSQL và ERD](docs/design/2026-11-28-thiet-ke-co-so-du-lieu.md) · [Thiết kế API](docs/design/2026-11-28-thiet-ke-api.md)
+- [Kế hoạch triển khai](docs/ai/plans/2026-11-28-ke-hoach-trien-khai.md) · [README của bản NestJS trong lịch sử Git](https://github.com/trinhvietmyx/ba-anh-em/blob/6434e5945b7cff8e81df6d0148dc070e7fd2d420/README.md)
+
+**Nhóm NOOB** gồm Nguyễn Trường Thi, Phạm Phúc Thiện và Trịnh Viết Mỹ.
+
+Giấy phép phông chữ được lưu tại [Be Vietnam Pro](frontend/licenses/Be-Vietnam-Pro-OFL.txt) và [Lora](frontend/licenses/Lora-OFL.txt).
