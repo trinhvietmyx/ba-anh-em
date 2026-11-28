@@ -1,0 +1,118 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { ApiServiceError } from '../../api/contracts';
+import type { StaffAccountInput } from '../../api/staff-accounts-api';
+import { Notice } from '../../shared/ui';
+
+export function EmployeeAccountForm({
+  submit,
+  label,
+}: {
+  submit: (input: StaffAccountInput) => Promise<void>;
+  label: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submitting = useRef(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const displayName = String(values.get('displayName') ?? '').trim();
+    const username = String(values.get('username') ?? '').trim();
+    const password = String(values.get('password') ?? '');
+    if (!displayName || !/^[a-z0-9][a-z0-9._@+-]{2,63}$/i.test(username)) {
+      setError('Nhập họ tên và tên tài khoản hợp lệ.');
+      return;
+    }
+    if ([...password].length < 15 || [...password].length > 128) {
+      setError('Mật khẩu cần từ 15 đến 128 ký tự.');
+      return;
+    }
+    if (password !== values.get('confirmation')) {
+      setError('Hai mật khẩu chưa khớp.');
+      return;
+    }
+    submitting.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await submit({ displayName, username, password });
+      form.reset();
+    } catch (failure) {
+      setError(
+        failure instanceof ApiServiceError && failure.status < 500
+          ? failure.message
+          : 'Chưa nhận được kết quả. Vui lòng thử lại.',
+      );
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="ops-stack"
+      method="post"
+      aria-busy={busy}
+      onSubmit={onSubmit}
+    >
+      <label className="ops-field">
+        <span>Họ và tên</span>
+        <input
+          name="displayName"
+          className="input"
+          autoComplete="name"
+          maxLength={120}
+          required
+          disabled={busy}
+        />
+      </label>
+      <label className="ops-field">
+        <span>Tên tài khoản</span>
+        <input
+          name="username"
+          className="input"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={64}
+          required
+          disabled={busy}
+        />
+        <small>3–64 ký tự, không có khoảng trắng hoặc dấu tiếng Việt.</small>
+      </label>
+      <label className="ops-field">
+        <span>Mật khẩu</span>
+        <input
+          name="password"
+          type="password"
+          className="input"
+          autoComplete="new-password"
+          maxLength={256}
+          required
+          disabled={busy}
+        />
+        <small>Từ 15 đến 128 ký tự.</small>
+      </label>
+      <label className="ops-field">
+        <span>Nhập lại mật khẩu</span>
+        <input
+          name="confirmation"
+          type="password"
+          className="input"
+          autoComplete="new-password"
+          maxLength={256}
+          required
+          disabled={busy}
+        />
+      </label>
+      {error && <Notice tone="danger">{error}</Notice>}
+      <button type="submit" className="button ops-wide" disabled={busy}>
+        {busy ? 'Đang gửi…' : label}
+      </button>
+    </form>
+  );
+}

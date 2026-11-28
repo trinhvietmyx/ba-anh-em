@@ -1,0 +1,55 @@
+-----------------Tên Đề Tài---------------
+Website đặt bàn và đặt món trước cho nhà hàng tích hợp chatbot
+AI (Nhà Hàng Ba Anh Em)
+Nền tảng: Web (front-end (ReactJS + Vite) - back-end API (Python + FastAPI) - Database (PostgreSQL))
+
+-----------------Yêu Cầu---------------
+1. Chatbot AI (Bắt buộc)
+- Đặt bàn và tư vấn món ăn qua chat.
+2. Phạm vi áp dụng
+- Nhà hàng, quán ăn có phục vụ tại bàn.
+- Hỗ trợ đặt bàn 24/7.
+- Giảm tình trạng khách đặt bàn nhưng không đến bằng hình thức đặt cọc.
+3. Bài toán nghiệp vụ
+- Khách đặt bàn theo khung giờ và số lượng khách.
+- Khách đặt món và đặt cọc trước.
+- Quản lý sắp xếp bàn và chuẩn bị bếp.
+4. Chức năng MVP (Bắt buộc)
+- Quản lý và hiển thị thực đơn.
+- Đặt bàn theo khung giờ và số khách.
+- Đặt món trước và đặt cọc.
+- Sơ đồ bàn.
+- Quản lý đặt chỗ.
+- Báo cáo.
+5. Chức năng nâng cao (Đạt mức Tốt)
+- Đặt tiệc/sự kiện.
+- Đánh giá nhà hàng.
+- Chatbot AI thao tác nghiệp vụ qua API (Tool Calling).
+6. Yêu cầu Demo
+- Website có đường dẫn công khai (vercel).
+- Đầy đủ chức năng MVP và Chatbot AI.
+- Dùng thử tại đơn vị thực tế(tạm bỏ qua đến khi đồ án hoàn thiện).
+7. Quản lý dự án và bàn giao
+- Công cụ: GitHub, Jira, MS Project.
+- D01–D27: 27 sản phẩm bàn giao.
+8. Công nghệ và tích hợp
+- LLM: Groq API (gói miễn phí).
+- Thanh toán đặt cọc: VietQR.
+9. Rủi ro cần xử lý
+- Khách đặt bàn nhưng không đến (No-show).
+- Trùng bàn khi đặt chỗ.
+
+-----------------Chuẩn Đầu Ra---------------
+CLO2:Bài 2 – 6: phạm vi, thời gian, chi phí, chất lượng, nhân sự
+CLO3:Bài 7 – 9: truyền thông, rủi ro,mua sắm, tích hợp
+
+------------Deadline Và Những Thứ Cần Để Nộp------------
+Bài giữa kỳ: Hạn chót 14.12.2026
+Bài cuối kỳ: Hạn chót 14.01.2027
+1. Nộp file báo cáo (Word + pdf)
+2. WBS (jira + excel (MS project)
+3. File thuyết trình
+4. Video demo sản phẩm,...
+5. File truyền thông,..
+6. Link github + git, jira, figma,...
+7. code (zip), ID +PW hệ thông.

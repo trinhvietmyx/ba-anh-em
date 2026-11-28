@@ -1,0 +1,17 @@
+=== NỘI DUNG TRÌNH BÁO CÁO CUỐI KỲ====
+Yêu cầu chung đối với tất cả đề tài:
+1. Bối cảnh: mỗi nhóm đóng vai Ban quản lý dự án, lập hồ sơ quản lý dự án phát triển phần mềm cho đề tài (tự giả định thời gian, ngân sách, nhân sự và nêu rõ trong báo cáo).
+2. Cấu trúc báo cáo (10 chương, theo 10 bài học): 
+– Chương 1. Giới thiệu nhóm và đề tài: tên nhóm, logo, slogan; danh sách thành viên và vai trò; giới thiệu đề tài, lý do chọn, mục tiêu; tổng quan dự án và quy trình quản lý áp dụng.
+– Chương 2. Quản lý phạm vi: tôn chỉ dự án (Project Charter), phát biểu phạm vi, cấu trúc phân rã công việc (WBS).
+– Chương 3. Quản lý thời gian: danh sách công việc, ước lượng thời gian, sơ đồ mạng, lịch Gantt, đường găng.
+– Chương 4. Quản lý chi phí: dự toán chi phí, ngân sách; phân tích tài chính (NPV, ROI, thời gian hoàn vốn).
+– Chương 5. Quản lý chất lượng: tiêu chí chất lượng, kế hoạch đảm bảo và kiểm thử.
+– Chương 6. Quản lý nhân sự: sơ đồ tổ chức dự án, ma trận phân công trách nhiệm (RACI).
+– Chương 7. Quản lý truyền thông: kế hoạch truyền thông, cách báo cáo tiến độ, xử lý xung đột.
+– Chương 8. Quản lý rủi ro: danh sách rủi ro, ma trận xác suất – ảnh hưởng, biện pháp ứng phó.
+– Chương 9. Quản lý mua sắm: danh mục trang thiết bị/dịch vụ, hình thức mua sắm, dự kiến chi phí.
+– Chương 10. Sản phẩm và tích hợp dự án: trình bày sản phẩm (giao diện, chức năng chính, demo) và những gì nhóm đã thực hiện; tích hợp, kiểm soát thay đổi, triển khai và huấn luyện người dùng; đánh giá kết quả, bài học kinh nghiệm.
+3. Công cụ: MS Project (lập lịch, phân bổ nguồn lực, chi phí) và/hoặc Jira (quản lý công việc, tiến độ).
+4. Sản phẩm nộp: báo cáo đồ án kèm file MS Project/Jira; slide thuyết trình; bảng phân công nhiệm vụ thể hiện đóng góp của từng thành viên. Khi bảo vệ, các thành viên cùng trình bày và trả lời câu hỏi.
+5. Chuẩn đầu ra: CLO2 – Minh họa các tài liệu cần dùng trong quản lý phạm vi, quản lý thời gian, quản lý chi phí, quản lý chất lượng, quản lý nhân sự (Chương 2–6); CLO3 – Phân tích các việc cần làm để quản lý dự án, quản lý truyền thông, quản lý rủi ro, quản lý mua sắm, quản lý tích hợp (Chương 7–10).

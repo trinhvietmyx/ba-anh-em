@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ba_anh_em}
+      POSTGRES_USER: ${POSTGRES_USER:-ba_anh_em}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Tao tep .env tu .env.example va dat POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-ba_anh_em}
+      POSTGRES_USER: ${POSTGRES_USER:-ba_anh_em}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      DEMO_ACCOUNT_PASSWORD: ${DEMO_ACCOUNT_PASSWORD:-}
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:5173}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      VIETQR_BANK: ${VIETQR_BANK:-}
+      VIETQR_ACCOUNT_NUMBER: ${VIETQR_ACCOUNT_NUMBER:-}
+      VIETQR_ACCOUNT_NAME: ${VIETQR_ACCOUNT_NAME:-}
+      VIETQR_DEPOSIT_AMOUNT: ${VIETQR_DEPOSIT_AMOUNT:-200000}
+    ports:
+      - "127.0.0.1:${BAE_API_PORT:-8000}:8000"
+    command:
+      - sh
+      - -ec
+      - alembic upgrade head && python -m app.db.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+volumes:
+  postgres_data:
