@@ -46,6 +46,10 @@ const ChangeBooking = screen(extensions, 'ChangeBooking');
 const EventOperations = screen(extensions, 'EventOperations');
 const EventRequest = screen(extensions, 'EventRequest');
 const MenuAdmin = screen(extensions, 'MenuAdmin');
+const MenuCategories = screen(
+  () => import('../features/operations/menu-categories'),
+  'MenuCategories',
+);
 const ReviewForm = screen(extensions, 'ReviewForm');
 const ReviewOperations = screen(extensions, 'ReviewOperations');
 const OpsDeposits = screen(operations, 'OpsDeposits');
@@ -59,6 +63,10 @@ const OpsRegister = screen(operations, 'OpsRegister');
 const OpsSignIn = screen(operations, 'OpsSignIn');
 const LiveOpsDetail = screen(liveReservations, 'LiveOpsDetail');
 const LiveOpsList = screen(liveReservations, 'LiveOpsList');
+const LiveOpsChanges = screen(
+  () => import('../features/operations/live-ops-changes'),
+  'LiveOpsChanges',
+);
 const LiveOpsFloor = screen(
   () => import('../features/operations/live-ops-floor'),
   'LiveOpsFloor',
@@ -179,7 +187,15 @@ export function AppRoutes() {
               <Route path="bao-cao" element={<OpsReports />} />
               <Route path="tai-khoan" element={<StaffAccounts />} />
               <Route path="thuc-don" element={<MenuAdmin />} />
-              <Route path="dat-cho/:id/doi-huy" element={<ChangeBooking />} />
+              {menuUsesApi && (
+                <Route path="thuc-don/danh-muc" element={<MenuCategories />} />
+              )}
+              <Route
+                path="dat-cho/:id/doi-huy"
+                element={
+                  bookingUsesApi ? <LiveOpsChanges /> : <ChangeBooking />
+                }
+              />
               <Route path="dat-tiec" element={<EventOperations />} />
               <Route path="danh-gia" element={<ReviewOperations />} />
             </Route>

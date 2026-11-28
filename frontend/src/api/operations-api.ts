@@ -45,7 +45,9 @@ export type OpsReportResponse = Omit<ReportResponse, 'metrics'> & {
   }[];
   topDishes?: { dishId: string; name: string; quantity: number }[];
 };
-export type OpsListFilter = NonNullable<List['parameters']['query']>;
+export type OpsListFilter = NonNullable<List['parameters']['query']> & {
+  hasPendingChange?: boolean;
+};
 type OpsFloorFilter = Floor['parameters']['query'];
 export type AllocationInput =
   Allocate['requestBody']['content']['application/json'];

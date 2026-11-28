@@ -34,6 +34,7 @@ import {
   publishedMenuKey,
   menuUsesApi,
   type EditableMenuItem,
+  type MenuCategory,
   type MenuDraft,
   type StaffSession,
 } from '../../api/menu-api';
@@ -75,6 +76,7 @@ import {
   PublicPageIntro,
   Status,
 } from '../../shared/ui';
+import { OPS_PATHS } from '../../shared/access';
 import './extensions.css';
 import { useExtensions } from './extensions-context';
 
@@ -375,6 +377,11 @@ function DatabaseMenuAdmin() {
     queryKey: opsMenuKey,
     queryFn: ({ signal }) => menuApi.listForStaff(signal),
   });
+  const categories = useQuery({
+    ...liveQuerySettings,
+    queryKey: [...opsMenuKey, 'categories'],
+    queryFn: ({ signal }) => menuApi.listCategories(signal),
+  });
   useEffect(() => {
     if (permissionError(menu.error))
       void queryClient.invalidateQueries({ queryKey: menuStaffKey });
@@ -428,6 +435,7 @@ function DatabaseMenuAdmin() {
   return (
     <MenuList
       items={menu.data}
+      categories={categories.data}
       canWrite={canWrite}
       persist={persist}
       refreshFailed={menu.isError}
@@ -438,12 +446,14 @@ function DatabaseMenuAdmin() {
 
 function MenuList({
   items,
+  categories,
   canWrite,
   persist,
   refreshFailed = false,
   retry,
 }: {
   items: EditableMenuItem[];
+  categories?: MenuCategory[];
   canWrite: boolean;
   persist: SaveMenuItem;
   refreshFailed?: boolean;
@@ -455,14 +465,24 @@ function MenuList({
   const [feedback, setFeedback] = useState('');
 
   const dishes = items.map(({ dish }) => dish);
-  const shown = items.filter(
-    ({ dish }) =>
+  const categoryNames = categories
+    ?.filter(({ isActive }) => isActive)
+    .map(({ name }) => name) ?? [
+    ...new Set(dishes.map((dish) => dish.category)),
+  ];
+  const hiddenCategories = new Set(
+    categories?.filter(({ isActive }) => !isActive).map(({ name }) => name),
+  );
+  const shown = items.filter(({ dish }) => {
+    const visible = dish.published && !hiddenCategories.has(dish.category);
+    return (
       `${dish.name} ${dish.category}`
         .toLocaleLowerCase('vi')
         .includes(search.trim().toLocaleLowerCase('vi')) &&
       (visibility === 'all' ||
-        (visibility === 'published' ? dish.published : !dish.published)),
-  );
+        (visibility === 'published' ? visible : !visible))
+    );
+  });
 
   return (
     <div className="ops-stack">
@@ -487,6 +507,13 @@ function MenuList({
           )
         }
       />
+      {menuUsesApi && (
+        <div>
+          <Link className="button secondary" to={OPS_PATHS.categories}>
+            Quản lý danh mục món
+          </Link>
+        </div>
+      )}
       {refreshFailed && retry && <OperationsRefreshError retry={retry} />}
       {feedback && <Notice tone="success">{feedback}</Notice>}
       <div className="ops-filters" role="group" aria-label="Bộ lọc thực đơn">
@@ -555,9 +582,13 @@ function MenuList({
                       </Badge>
                     </td>
                     <td data-label="Công bố">
-                      <Badge tone={dish.published ? 'info' : undefined}>
-                        {dish.published ? 'Đang công bố' : 'Đang ẩn'}
-                      </Badge>
+                      {dish.published && hiddenCategories.has(dish.category) ? (
+                        <Badge tone="warning">Ẩn theo danh mục</Badge>
+                      ) : (
+                        <Badge tone={dish.published ? 'info' : undefined}>
+                          {dish.published ? 'Đang công bố' : 'Đang ẩn'}
+                        </Badge>
+                      )}
                     </td>
                     {canWrite && (
                       <td data-label="Thao tác">
@@ -587,7 +618,7 @@ function MenuList({
       {editing !== null && canWrite && (
         <DishEditor
           editing={editing}
-          categories={[...new Set(dishes.map((dish) => dish.category))]}
+          categories={categoryNames}
           latest={
             editing === 'new'
               ? undefined

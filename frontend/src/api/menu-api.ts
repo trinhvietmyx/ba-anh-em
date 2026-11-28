@@ -30,10 +30,22 @@ export interface EditableMenuItem {
   version: number;
 }
 
+export interface MenuCategoryInput {
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface MenuCategory extends MenuCategoryInput {
+  id: string;
+}
+
 const api = createHttpClient();
 export { menuUsesApi } from './data-source';
 export const publishedMenuKey = ['restaurant', 'published-menu'] as const;
 export { menuStaffKey, opsMenuKey } from './staff-cache';
+const categoryPath = '/ops/menu-categories';
 
 function toDish(dish: SavedMenuItem['dish']): Dish {
   return { ...dish, image: dish.image ?? undefined };
@@ -50,6 +62,22 @@ export const menuApi = {
       dish: toDish(dish),
       version,
     }));
+  },
+  async listCategories(signal?: AbortSignal) {
+    const result = await api.request<{ items: MenuCategory[] }>(categoryPath, {
+      signal,
+    });
+    return result.items;
+  },
+  saveCategory(body: MenuCategoryInput, csrfToken: string, id?: string) {
+    return api.request<MenuCategory>(
+      id ? categoryPath + '/' + encodeURIComponent(id) : categoryPath,
+      {
+        method: id ? 'PATCH' : 'POST',
+        body,
+        headers: { 'X-CSRF-Token': csrfToken },
+      },
+    );
   },
   session(signal?: AbortSignal) {
     return api.request<StaffSession>('/ops/sessions/current', { signal });

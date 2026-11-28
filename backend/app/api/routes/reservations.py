@@ -13,6 +13,14 @@ from app.api.dependencies import (
     staff_write,
 )
 from app.repositories.reservations import Row
+from app.schemas.reservation_changes import (
+    ChangeDecision,
+    ChangeRequest,
+    CreateChange,
+    DecideChange,
+    GuestChanges,
+    OperationsChanges,
+)
 from app.schemas.reservations import (
     AssignTables,
     Availability,
@@ -32,6 +40,7 @@ from app.schemas.reservations import (
     UpdatePreparation,
     UpdateService,
 )
+from app.services import reservation_changes
 from app.services import reservations as service
 
 router = APIRouter(tags=["Đặt bàn và vận hành"])
@@ -80,6 +89,18 @@ def replace_preorder(
     return service.replace_preorder(conn, session, code, body, request_key)
 
 
+@router.get("/reservations/{code}/change-requests", response_model=GuestChanges)
+def guest_change_requests(conn: Database, session: Guest, code: str) -> Row:
+    return reservation_changes.guest_list(conn, session, code)
+
+
+@router.post("/reservations/{code}/change-requests", response_model=ChangeRequest, status_code=201)
+def create_change_request(
+    conn: Database, session: GuestWrite, code: str, body: CreateChange, request_key: RequestKey
+) -> Row:
+    return reservation_changes.create_change(conn, session, code, body, request_key)
+
+
 @router.get("/ops/reservations", response_model=ReservationPage)
 def staff_reservations(
     conn: Database,
@@ -90,10 +111,20 @@ def staff_reservations(
     q: Annotated[str | None, Query(max_length=80)] = None,
     cursor: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    has_pending_change: Annotated[bool, Query(alias="hasPendingChange")] = False,
 ) -> Row:
     require_permission(session, "reservations.read")
+    if has_pending_change:
+        require_permission(session, "reservations.write_changes")
     return service.list_operations(
-        conn, day=date, time_filter=time, status=status, q=q, cursor=cursor, limit=limit
+        conn,
+        day=date,
+        time_filter=time,
+        status=status,
+        q=q,
+        cursor=cursor,
+        limit=limit,
+        pending_changes=has_pending_change,
     )
 
 
@@ -101,6 +132,22 @@ def staff_reservations(
 def operations_reservation(conn: Database, session: Staff, identifier: UUID) -> Row:
     require_permission(session, "reservations.read")
     return service.operations_view(conn, service.staff_reservation(conn, identifier), session)
+
+
+@router.get("/ops/reservations/{identifier}/change-requests", response_model=OperationsChanges)
+def operations_change_requests(conn: Database, session: Staff, identifier: UUID) -> Row:
+    require_permission(session, "reservations.write_changes")
+    return reservation_changes.staff_list(conn, session, identifier)
+
+
+@router.patch(
+    "/ops/reservations/{identifier}/change-requests/{change_id}", response_model=ChangeDecision
+)
+def decide_change_request(
+    conn: Database, session: StaffWrite, identifier: UUID, change_id: UUID, body: DecideChange
+) -> Row:
+    require_permission(session, "reservations.write_changes")
+    return reservation_changes.decide_change(conn, session, identifier, change_id, body)
 
 
 @router.put("/ops/reservations/{identifier}/allocations", response_model=ReservationSummary)

@@ -20,6 +20,7 @@ import {
   type SavedBooking,
 } from '../../api/booking-api';
 import { ApiServiceError } from '../../api/contracts';
+import { LiveBookingChanges } from './live-booking-changes';
 import { LivePreorder } from './live-preorder';
 import {
   BookingFrame,
@@ -1529,8 +1530,10 @@ function SavedBookingResult({ reference }: { reference: string }) {
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: true,
-    refetchInterval: (query) =>
-      query.state.data?.status === 'pending' ? 30_000 : false,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === 'pending' || status === 'confirmed' ? 15_000 : false;
+    },
   });
   if (result.isPending || result.isError)
     return (
@@ -1621,6 +1624,7 @@ function SavedBookingResult({ reference }: { reference: string }) {
           </Link>
         </div>
       </GuestSummary>
+      <LiveBookingChanges key={booking.id} booking={booking} />
     </BookingFrame>
   );
 }

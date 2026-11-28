@@ -54,6 +54,7 @@ STAFF_PATHS = {
     "/van-hanh/bao-cao",
     "/van-hanh/tai-khoan",
     "/van-hanh/thuc-don",
+    "/van-hanh/thuc-don/danh-muc",
 }
 
 

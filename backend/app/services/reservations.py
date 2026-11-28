@@ -117,13 +117,15 @@ def summary(conn: Db, row: Row, *, guest: bool = False) -> Row:
     }
 
 
-def deposit_summary(deposit: Row | None) -> Row | None:
+def deposit_summary(deposit: Row | None, *, cancelled: bool = False) -> Row | None:
     if deposit is None:
         return None
     status = deposit["status"]
     reason = deposit["status_reason"]
-    if status == "pending" and deposit["expires_at"] <= datetime.now(UTC):
-        status, reason = "expired", "HOLD_EXPIRED"
+    if status in ("pending", "review") and (
+        cancelled or deposit["expires_at"] <= datetime.now(UTC)
+    ):
+        status, reason = "expired", reason or "HOLD_EXPIRED"
     return {
         "id": str(deposit["id"]),
         "amount_due": int(deposit["amount_due_vnd"]),
@@ -135,7 +137,9 @@ def deposit_summary(deposit: Row | None) -> Row | None:
 
 def guest_view(conn: Db, row: Row) -> Row:
     response = summary(conn, row, guest=True)
-    deposit = deposit_summary(repository.get_deposit(conn, row["id"]))
+    deposit = deposit_summary(
+        repository.get_deposit(conn, row["id"]), cancelled=response["status"] == "cancelled"
+    )
     preorder = repository.get_preorder(conn, row["id"])
     actions = []
     if row["starts_at"] > datetime.now(UTC):
@@ -342,6 +346,7 @@ def may_cancel(session: Row) -> bool:
 
 
 def operations_view(conn: Db, row: Row, session: Row) -> Row:
+    response = summary(conn, row)
     permissions = session["permissions"]
     contact = None
     if "reservations.read_contact" in permissions:
@@ -361,7 +366,9 @@ def operations_view(conn: Db, row: Row, session: Row) -> Row:
                     "type": event["event_type"],
                 }
             )
-    deposit = deposit_summary(repository.get_deposit(conn, row["id"]))
+    deposit = deposit_summary(
+        repository.get_deposit(conn, row["id"]), cancelled=response["status"] == "cancelled"
+    )
     actions = []
     if "reservations.write_events" in permissions:
         actions = allowed_actions(
@@ -371,7 +378,7 @@ def operations_view(conn: Db, row: Row, session: Row) -> Row:
             elevated=may_cancel(session),
         )
     return {
-        **summary(conn, row),
+        **response,
         "deposit": deposit,
         "contact": contact,
         "history": history,
@@ -390,6 +397,7 @@ def list_operations(
     status: str | None,
     cursor: UUID | None,
     limit: int,
+    pending_changes: bool = False,
 ) -> Row:
     rows = repository.list_reservations(
         conn,
@@ -399,6 +407,7 @@ def list_operations(
         status=status.replace("-", "_") if status else None,
         cursor=cursor,
         limit=limit + 1,
+        pending_changes=pending_changes,
     )
     return {
         "items": [summary(conn, row) for row in rows[:limit]],

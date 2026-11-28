@@ -17,6 +17,7 @@ export const OPS_PATHS = {
   deposits: '/van-hanh/dat-coc',
   reports: '/van-hanh/bao-cao',
   menu: '/van-hanh/thuc-don',
+  categories: '/van-hanh/thuc-don/danh-muc',
   events: '/van-hanh/dat-tiec',
   reviews: '/van-hanh/danh-gia',
 } as const;
@@ -68,7 +69,11 @@ export function operationsPageAccess(
 
   if (pathname === OPS_PATHS.home) return 'allowed';
   let permission: string | undefined;
-  if (sources.menu && pathname === OPS_PATHS.menu) permission = 'menu.read';
+  if (
+    sources.menu &&
+    (pathname === OPS_PATHS.menu || pathname === OPS_PATHS.categories)
+  )
+    permission = 'menu.read';
   else if (sources.booking) {
     if (
       pathname === OPS_PATHS.bookings ||
@@ -79,6 +84,8 @@ export function operationsPageAccess(
     else if (pathname === OPS_PATHS.deposits) permission = 'deposits.read';
     else if (pathname === OPS_PATHS.kitchen) permission = 'kitchen.read';
     else if (pathname === OPS_PATHS.reports) permission = 'reports.read';
+    else if (/^\/van-hanh\/dat-cho\/[^/]+\/doi-huy$/.test(pathname))
+      permission = 'reservations.write_changes';
   }
   if (!permission) return 'unavailable';
   return session.permissions.includes(permission) ? 'allowed' : 'denied';
