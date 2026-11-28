@@ -1,10 +1,15 @@
-# Keep text files aligned with .editorconfig and Prettier on every platform.
-* text eol=lf
+* text=auto eol=lf
 
-# Preserve binary assets without line-ending conversion.
+# Giữ nguyên nội dung bàn giao gốc và tài nguyên nhị phân khi đưa lên Git.
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.ico binary
 *.jpg binary
 *.jpeg binary
 *.png binary
 *.webp binary
 *.woff binary
 *.woff2 binary
+/docs/requirements/** -text whitespace=cr-at-eol
+/docs/reports/**/*.txt -text whitespace=cr-at-eol,-blank-at-eol

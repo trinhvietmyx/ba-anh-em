@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { createServer } from 'vite';
+
+const vite = await createServer({
+  configFile: false,
+  mode: 'test',
+  appType: 'custom',
+  server: { middlewareMode: true, ws: false },
+});
+after(() => vite.close());
+
+const { readApiResponse } = await vite.ssrLoadModule('/src/api/http-client.ts');
+
+test('FastAPI errors preserve detail, error code and trace ID', async () => {
+  const response = Response.json(
+    { detail: 'Khung giờ đã hết chỗ.' },
+    {
+      status: 409,
+      headers: {
+        'X-Error-Code': 'CAPACITY_UNAVAILABLE',
+        'X-Trace-Id': 'test-trace',
+      },
+    },
+  );
+  await assert.rejects(readApiResponse(response), {
+    status: 409,
+    code: 'CAPACITY_UNAVAILABLE',
+    traceId: 'test-trace',
+    message: 'Khung giờ đã hết chỗ.',
+  });
+});
+
+test('FastAPI validation paths match the booking form fields', async () => {
+  const response = Response.json(
+    {
+      detail: [
+        {
+          loc: ['body', 'contact', 'phone'],
+          msg: 'Số điện thoại không hợp lệ.',
+        },
+        {
+          loc: ['body', 'items', 0, 'quantity'],
+          msg: 'Số lượng phải lớn hơn 0.',
+        },
+      ],
+    },
+    { status: 422 },
+  );
+  await assert.rejects(readApiResponse(response), {
+    status: 422,
+    fields: {
+      'contact.phone': ['Số điện thoại không hợp lệ.'],
+      'items.0.quantity': ['Số lượng phải lớn hơn 0.'],
+    },
+  });
+});
+
+test('the production menu adapter reads the real API by default', async (t) => {
+  const dish = {
+    id: 'dish-1',
+    name: 'Món từ API',
+    category: 'Khai vị',
+    description: 'Món mẫu để kiểm thử hợp đồng.',
+    price: 95_000,
+    image: null,
+    published: true,
+    available: true,
+  };
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ items: [dish] }),
+  );
+
+  const { menuApi, menuUsesApi } = await vite.ssrLoadModule(
+    '/src/api/menu-api.ts',
+  );
+  assert.equal(menuUsesApi, true);
+  assert.deepEqual(await menuApi.listPublished(), [
+    { ...dish, image: undefined },
+  ]);
+  assert.equal(fetch.mock.calls[0].arguments[0], '/api/v1/menu-items');
+  assert.equal(fetch.mock.calls[0].arguments[1].credentials, 'same-origin');
+});
+
+test('the production login request leaves role selection to the backend', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ location: '/van-hanh' }, { status: 201 }),
+  );
+  const { menuApi } = await vite.ssrLoadModule('/src/api/menu-api.ts');
+  const input = {
+    username: 'fixture',
+    password: crypto.randomUUID(),
+    returnTo: '/van-hanh',
+  };
+  assert.deepEqual(await menuApi.login({ ...input, role: 'admin' }), {
+    location: '/van-hanh',
+  });
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(url, '/api/v1/ops/sessions');
+  assert.equal(request.method, 'POST');
+  assert.deepEqual(JSON.parse(request.body), input);
+});
+
+test('the local preview accepts any nonempty demo password', async (t) => {
+  const session = new Map();
+  const browser = {
+    location: { origin: 'http://127.0.0.1:5173' },
+    sessionStorage: {
+      getItem: (key) => session.get(key) ?? null,
+      setItem: (key, value) => session.set(key, value),
+    },
+  };
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', {
+    value: browser,
+    configurable: true,
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'window', original);
+    else delete globalThis.window;
+  });
+
+  const { staffPreviewFetch } = await vite.ssrLoadModule(
+    '/src/preview/staff-preview-fetch.ts',
+  );
+  const login = (password) =>
+    staffPreviewFetch('/api/v1/ops/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ username: 'demo', password, role: 'employee' }),
+    });
+  assert.equal((await login('')).status, 401);
+  assert.equal((await login(crypto.randomUUID())).status, 200);
+});

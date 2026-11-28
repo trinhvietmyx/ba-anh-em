@@ -1,0 +1,642 @@
+[
+  {
+    "id": "goi-buoi-tom",
+    "name": "Gỏi bưởi tôm",
+    "category": "Khai vị",
+    "price": 145000,
+    "description": "Bưởi, tôm, rau thơm và nước trộn chua ngọt.",
+    "image": "/images/menu/goi.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ga-nuong-la-chanh",
+    "name": "Gà nướng lá chanh",
+    "category": "Món nướng",
+    "price": 329000,
+    "description": "",
+    "image": "/images/menu/ga.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ba-chi-nuong-sa-te",
+    "name": "Ba chỉ nướng sa tế",
+    "category": "Món nướng",
+    "price": 149000,
+    "description": "",
+    "image": "/images/menu/ba-chi-nuong-sa-te.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bach-tuoc-nuong-chao",
+    "name": "Bạch tuộc nướng chao",
+    "category": "Món nướng",
+    "price": 179000,
+    "description": "",
+    "image": "/images/menu/bach-tuoc-nuong-chao.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-nuong-la-lot",
+    "name": "Bò nướng lá lốt",
+    "category": "Món nướng",
+    "price": 149000,
+    "description": "",
+    "image": "/images/menu/bo-nuong-la-lot.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-nuong-tang-tieu-den",
+    "name": "Bò nướng tảng tiêu đen",
+    "category": "Món nướng",
+    "price": 249000,
+    "description": "",
+    "image": "/images/menu/bo-nuong-tang-tieu-den.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ca-loc-nuong-trui",
+    "name": "Cá lóc nướng trui",
+    "category": "Món nướng",
+    "price": 219000,
+    "description": "",
+    "image": "/images/menu/ca-loc-nuong-trui.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "muc-nuong-sa-te",
+    "name": "Mực nướng sa tế",
+    "category": "Món nướng",
+    "price": 179000,
+    "description": "",
+    "image": "/images/menu/muc-nuong-sa-te.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "nem-nuong-cuon",
+    "name": "Nem nướng cuốn",
+    "category": "Món nướng",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/nem-nuong-cuon.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "suon-bo-nuong-muoi-ot",
+    "name": "Sườn bò nướng muối ớt",
+    "category": "Món nướng",
+    "price": 259000,
+    "description": "",
+    "image": "/images/menu/suon-bo-nuong-muoi-ot.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "suon-nuong",
+    "name": "Sườn nướng",
+    "category": "Món nướng",
+    "price": 219000,
+    "description": "",
+    "image": "/images/menu/suon.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "tom-nuong-muoi-ot",
+    "name": "Tôm nướng muối ớt",
+    "category": "Món nướng",
+    "price": 199000,
+    "description": "",
+    "image": "/images/menu/tom-nuong-muoi-ot.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-bo-sa-te",
+    "name": "Lẩu bò sa tế",
+    "category": "Lẩu",
+    "price": 389000,
+    "description": "",
+    "image": "/images/menu/lau.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-ca-keo-la-giang",
+    "name": "Lẩu cá kèo lá giang",
+    "category": "Lẩu",
+    "price": 329000,
+    "description": "",
+    "image": "/images/menu/lau-ca-keo-la-giang.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-ga-la-e",
+    "name": "Lẩu gà lá é",
+    "category": "Lẩu",
+    "price": 349000,
+    "description": "",
+    "image": "/images/menu/lau-ga-la-e.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-nam",
+    "name": "Lẩu nấm",
+    "category": "Lẩu",
+    "price": 289000,
+    "description": "",
+    "image": "/images/menu/lau-nam.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-rieu-cua-bap-bo",
+    "name": "Lẩu riêu cua bắp bò",
+    "category": "Lẩu",
+    "price": 389000,
+    "description": "",
+    "image": "/images/menu/lau-rieu-cua-bap-bo.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-thai-hai-san",
+    "name": "Lẩu Thái hải sản",
+    "category": "Lẩu",
+    "price": 369000,
+    "description": "",
+    "image": "/images/menu/lau-thai-hai-san.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bap-xao-bo-ruoc",
+    "name": "Bắp xào bơ ruốc",
+    "category": "Khai vị",
+    "price": 59000,
+    "description": "",
+    "image": "/images/menu/bap-xao-bo-ruoc.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "canh-ga-chien-mam",
+    "name": "Cánh gà chiên mắm",
+    "category": "Khai vị",
+    "price": 129000,
+    "description": "",
+    "image": "/images/menu/canh-ga-chien-mam.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "cha-gio-tom-thit",
+    "name": "Chả giò tôm thịt",
+    "category": "Khai vị",
+    "price": 99000,
+    "description": "",
+    "image": "/images/menu/cha-gio-tom-thit.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "dau-hu-chien-sa",
+    "name": "Đậu hũ chiên sả",
+    "category": "Khai vị",
+    "price": 69000,
+    "description": "",
+    "image": "/images/menu/dau-hu-chien-sa.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "goi-bo-bop-thau",
+    "name": "Gỏi bò bóp thấu",
+    "category": "Khai vị",
+    "price": 149000,
+    "description": "",
+    "image": "/images/menu/goi-bo-bop-thau.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "goi-ga-rau-ram",
+    "name": "Gỏi gà rau răm",
+    "category": "Khai vị",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/goi-ga-rau-ram.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "goi-ngo-sen",
+    "name": "Gỏi ngó sen",
+    "category": "Khai vị",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/goi-ngo-sen.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "khoai-lang-chien",
+    "name": "Khoai lang chiên",
+    "category": "Khai vị",
+    "price": 59000,
+    "description": "",
+    "image": "/images/menu/khoai-lang-chien.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "be-xao-nu-bi",
+    "name": "Bê xào nụ bí",
+    "category": "Món chính",
+    "price": 159000,
+    "description": "",
+    "image": "/images/menu/be-xao-nu-bi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-luc-lac",
+    "name": "Bò lúc lắc",
+    "category": "Món chính",
+    "price": 179000,
+    "description": "",
+    "image": "/images/menu/bo-luc-lac.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-sot-tieu-xanh",
+    "name": "Bò sốt tiêu xanh",
+    "category": "Món chính",
+    "price": 189000,
+    "description": "",
+    "image": "/images/menu/bo-sot-tieu-xanh.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-xao-bong-thien-ly",
+    "name": "Bò xào bông thiên lý",
+    "category": "Món chính",
+    "price": 159000,
+    "description": "",
+    "image": "/images/menu/bo-xao-bong-thien-ly.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ca-dieu-hong-chien-sa",
+    "name": "Cá diêu hồng chiên sả",
+    "category": "Món chính",
+    "price": 189000,
+    "description": "",
+    "image": "/images/menu/ca-dieu-hong-chien-sa.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ca-kho-to",
+    "name": "Cá kho tộ",
+    "category": "Món chính",
+    "price": 139000,
+    "description": "",
+    "image": "/images/menu/ca-kho-to.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ga-hap-hanh-gung",
+    "name": "Gà hấp hành gừng",
+    "category": "Món chính",
+    "price": 289000,
+    "description": "",
+    "image": "/images/menu/ga-hap-hanh-gung.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "muc-chien-mam",
+    "name": "Mực chiên mắm",
+    "category": "Món chính",
+    "price": 169000,
+    "description": "",
+    "image": "/images/menu/muc-chien-mam.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "muc-xao-chua-ngot",
+    "name": "Mực xào chua ngọt",
+    "category": "Món chính",
+    "price": 169000,
+    "description": "",
+    "image": "/images/menu/muc-xao-chua-ngot.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "suon-rim-mat-ong",
+    "name": "Sườn rim mật ong",
+    "category": "Món chính",
+    "price": 169000,
+    "description": "",
+    "image": "/images/menu/suon-rim-mat-ong.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "thit-kho-trung",
+    "name": "Thịt kho trứng",
+    "category": "Món chính",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/thit-kho-trung.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "tom-rang-me",
+    "name": "Tôm rang me",
+    "category": "Món chính",
+    "price": 179000,
+    "description": "",
+    "image": "/images/menu/tom-rang-me.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "tom-xao-bo-toi",
+    "name": "Tôm xào bơ tỏi",
+    "category": "Món chính",
+    "price": 189000,
+    "description": "",
+    "image": "/images/menu/tom-xao-bo-toi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "vit-om-sau",
+    "name": "Vịt om sấu",
+    "category": "Món chính",
+    "price": 269000,
+    "description": "",
+    "image": "/images/menu/vit-om-sau.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bong-cai-xao-dau-hao",
+    "name": "Bông cải xào dầu hào",
+    "category": "Rau & món kèm",
+    "price": 79000,
+    "description": "",
+    "image": "/images/menu/bong-cai-xao-dau-hao.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ca-tim-nuong-mo-hanh",
+    "name": "Cà tím nướng mỡ hành",
+    "category": "Rau & món kèm",
+    "price": 69000,
+    "description": "",
+    "image": "/images/menu/ca-tim-nuong-mo-hanh.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "dau-que-xao-toi",
+    "name": "Đậu que xào tỏi",
+    "category": "Rau & món kèm",
+    "price": 69000,
+    "description": "",
+    "image": "/images/menu/dau-que-xao-toi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "mang-tay-xao-nam",
+    "name": "Măng tây xào nấm",
+    "category": "Rau & món kèm",
+    "price": 89000,
+    "description": "",
+    "image": "/images/menu/mang-tay-xao-nam.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "nam-dui-ga-xao-sa-ot",
+    "name": "Nấm đùi gà xào sả ớt",
+    "category": "Rau & món kèm",
+    "price": 89000,
+    "description": "",
+    "image": "/images/menu/nam-dui-ga-xao-sa-ot.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bun-tuoi",
+    "name": "Bún tươi",
+    "category": "Cơm, bún & mì",
+    "price": 19000,
+    "description": "",
+    "image": "/images/menu/bun-tuoi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "com-chien-hai-san",
+    "name": "Cơm chiên hải sản",
+    "category": "Cơm, bún & mì",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/com-chien-hai-san.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "com-chien-toi",
+    "name": "Cơm chiên tỏi",
+    "category": "Cơm, bún & mì",
+    "price": 79000,
+    "description": "",
+    "image": "/images/menu/com-chien-toi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "com-trang",
+    "name": "Cơm trắng",
+    "category": "Cơm, bún & mì",
+    "price": 19000,
+    "description": "",
+    "image": "/images/menu/com-trang.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "mi-xao-bo",
+    "name": "Mì xào bò",
+    "category": "Cơm, bún & mì",
+    "price": 119000,
+    "description": "",
+    "image": "/images/menu/mi-xao-bo.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "mien-xao-cua",
+    "name": "Miến xào cua",
+    "category": "Cơm, bún & mì",
+    "price": 149000,
+    "description": "",
+    "image": "/images/menu/mien-xao-cua.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "chanh-day-da",
+    "name": "Chanh dây đá",
+    "category": "Đồ uống",
+    "price": 39000,
+    "description": "",
+    "image": "/images/menu/chanh-day-da.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "dua-tuoi",
+    "name": "Dừa tươi",
+    "category": "Đồ uống",
+    "price": 39000,
+    "description": "",
+    "image": "/images/menu/dua-tuoi.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "nuoc-mo",
+    "name": "Nước mơ",
+    "category": "Đồ uống",
+    "price": 39000,
+    "description": "",
+    "image": "/images/menu/nuoc-mo.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "tra-dao-cam-sa",
+    "name": "Trà đào cam sả",
+    "category": "Đồ uống",
+    "price": 49000,
+    "description": "",
+    "image": "/images/menu/tra-dao-cam-sa.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "tra-trai-cay",
+    "name": "Trà trái cây",
+    "category": "Đồ uống",
+    "price": 45000,
+    "description": "",
+    "image": "/images/menu/tra.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "che-khuc-bach",
+    "name": "Chè khúc bạch",
+    "category": "Tráng miệng",
+    "price": 45000,
+    "description": "",
+    "image": "/images/menu/che-khuc-bach.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "sua-chua-nep-cam",
+    "name": "Sữa chua nếp cẩm",
+    "category": "Tráng miệng",
+    "price": 39000,
+    "description": "",
+    "image": "/images/menu/sua-chua-nep-cam.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "trai-cay-theo-mua",
+    "name": "Trái cây theo mùa",
+    "category": "Tráng miệng",
+    "price": 79000,
+    "description": "",
+    "image": "/images/menu/trai-cay-theo-mua.jpg",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "goi-ga",
+    "name": "Gỏi gà xé phay",
+    "category": "Khai vị",
+    "price": 119000,
+    "description": "Gà xé, hành tây, rau răm và nước mắm chanh.",
+    "image": "/images/menu/goi-ga-xe-phay.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "bo-nuong-sa",
+    "name": "Bò nướng sả",
+    "category": "Món nướng",
+    "price": 189000,
+    "description": "Bò ướp sả, nướng và dùng kèm rau thơm, nước chấm.",
+    "image": "/images/menu/bo-nuong-sa.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "ga-nuong",
+    "name": "Gà nướng muối ớt",
+    "category": "Món nướng",
+    "price": 239000,
+    "description": "Gà nướng với muối ớt và lá chanh.",
+    "image": "/images/menu/ga-nuong-muoi-ot.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "lau-ca",
+    "name": "Lẩu cá chua cay",
+    "category": "Lẩu",
+    "price": 329000,
+    "description": "Lẩu cá với cà chua, rau thơm và nước dùng chua cay.",
+    "image": "/images/menu/lau-ca-chua-cay.webp",
+    "available": true,
+    "published": true
+  },
+  {
+    "id": "rau-muong",
+    "name": "Rau muống xào tỏi",
+    "category": "Rau & món kèm",
+    "price": 69000,
+    "description": "Rau muống xào tỏi.",
+    "image": "/images/menu/rau.webp",
+    "available": false,
+    "published": true
+  }
+]
