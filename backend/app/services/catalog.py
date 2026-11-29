@@ -6,7 +6,7 @@ from psycopg import Connection
 from psycopg.errors import UniqueViolation
 
 from app.core.errors import fail
-from app.repositories import catalog
+from app.repositories import catalog, reservations
 from app.schemas.catalog import CategoryInput, DiningTableInput, MenuInput
 
 CATEGORY_VIEW = """
@@ -185,14 +185,28 @@ def save_table(
                 values,
             ).fetchone()
         else:
+            reservations.begin_reservation_write(connection)
             table = connection.execute(
-                "SELECT id, version FROM dining_tables WHERE id::text=%s OR code=%s FOR UPDATE",
+                """SELECT id, version, seats, is_active FROM dining_tables
+                   WHERE id::text=%s OR code=%s FOR UPDATE""",
                 (item_id, item_id),
             ).fetchone()
             if not table:
                 fail(404, "TABLE_NOT_FOUND", "Không tìm thấy bàn.")
             if table["version"] != version:
                 fail(409, "VERSION_CONFLICT", "Bàn đã thay đổi. Vui lòng tải lại.")
+            if table["is_active"] and (not body.isActive or body.seats < table["seats"]):
+                proposed_seats = body.seats if body.isActive else None
+                if reservations.table_update_conflicts(connection, table["id"], proposed_seats):
+                    if not body.isActive:
+                        fail(
+                            409, "TABLE_IN_USE", "Hãy chuyển lượt sang bàn khác trước khi tắt bàn."
+                        )
+                    fail(
+                        409,
+                        "TABLE_CAPACITY_IN_USE",
+                        "Sức chứa mới không đủ cho lượt đang được xếp bàn.",
+                    )
             row = connection.execute(
                 """
                 UPDATE dining_tables SET code=%s, dining_area_id=%s, seats=%s, is_active=%s,

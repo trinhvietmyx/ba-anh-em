@@ -559,14 +559,19 @@ def floorplan(conn: Db, day: date, hour: str, area: str | None) -> Row:
 
 
 def kitchen_view(conn: Db, row: Row) -> Row:
-    deltas = repository.last_kitchen_deltas(conn, row["id"])
+    deltas = (
+        []
+        if row["status"] in ("cancelled", "no_show")
+        else repository.last_kitchen_deltas(conn, row["id"])
+    )
+    cancelled = row["kitchen_status"] == "cancelled"
     return {
         "reservation_id": str(row["id"]),
         "code": row["code"],
         "time": row["starts_at"].astimezone(VENUE_ZONE).strftime("%H:%M"),
-        "items": repository.list_preorder_items(conn, row["id"]),
+        "items": [] if cancelled else repository.list_preorder_items(conn, row["id"]),
         "deltas": deltas,
-        "changed_after_cutoff": bool(deltas),
+        "changed_after_cutoff": cancelled or bool(deltas),
         "note": row["preorder_note"],
         "kitchen_status": row["kitchen_status"],
         "version": row["version"],
