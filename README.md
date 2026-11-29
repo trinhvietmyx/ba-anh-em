@@ -22,6 +22,7 @@
   <a href="#demo">Xem hành trình</a> ·
   <a href="#demo-van-hanh">Demo vận hành</a> ·
   <a href="#demo-nang-cao">Demo nâng cao</a> ·
+  <a href="#demo-tai-khoan-va-ban-tiec">Tài khoản và xếp bàn tiệc</a> ·
   <a href="#giao-dien">Bộ ảnh giao diện</a> ·
   <a href="#cai-dat">Chạy trên máy</a> ·
   <a href="#kien-truc">Kiến trúc</a> ·
@@ -60,10 +61,10 @@ Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc th
 
 | Vai trò | Chức năng chính |
 | --- | --- |
-| Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, chọn món trước, theo dõi lượt đặt và cọc, gửi yêu cầu tiệc và đánh giá sau khi dùng bữa |
+| Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, chọn món trước, xem lịch sử đặt bàn và cọc, gửi yêu cầu tiệc và đánh giá sau khi dùng bữa |
 | Nhân viên | Theo dõi lượt, phân bàn, cập nhật phục vụ và đối chiếu cọc theo quyền |
 | Bếp | Xem phiếu đặt món theo ca và cập nhật tiến độ chuẩn bị |
-| Quản lý | Cập nhật thực đơn, duyệt yêu cầu tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
+| Quản lý | Cập nhật thực đơn, duyệt yêu cầu và xếp bàn tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
 | Quản trị viên | Xem, cấp và duyệt tài khoản nhân sự |
 
 <a name="demo-van-hanh"></a>
@@ -112,6 +113,27 @@ Cả ba luồng đã được kiểm tra trên Vercel. Dùng dữ liệu thử v
 
 1. Bấm **Mở trợ lý AI** và gửi “Gợi ý 2 món gà có trong thực đơn dưới 400.000 đồng.” Groq gọi `search_menu`. Câu trả lời hiển thị món và giá từ thực đơn. [Trang chủ demo](https://ba-anh-em-hutech-demo.vercel.app/)
 2. Gõ **Đặt bàn**, chọn ngày, số khách và giờ còn trống. Nhập liên hệ thử rồi bấm **Xem lại yêu cầu** để xem nháp. Khi khách bấm **Xác nhận gửi yêu cầu**, hệ thống kiểm tra lại nháp qua Groq rồi gửi yêu cầu đặt bàn.
+
+<a name="demo-tai-khoan-va-ban-tiec"></a>
+
+## Demo tài khoản khách, lịch sử đặt bàn và xếp lại bàn tiệc
+
+### Tài khoản khách
+
+1. Từ trang chủ, chọn **Mở rộng → Tài khoản**. Bấm **Đăng ký**, điền tên, tên đăng nhập, mật khẩu thử và ô **Nhập lại mật khẩu** rồi bấm **Tạo tài khoản**. Sau thông báo thành công, đăng nhập với tài khoản vừa tạo. [Trang tài khoản](https://ba-anh-em-hutech-demo.vercel.app/tai-khoan)
+2. Thử **Đổi mật khẩu** bằng cách nhập mật khẩu hiện tại và mật khẩu mới, rồi bấm **Lưu mật khẩu**. Chọn **Đăng xuất** và đăng nhập lại bằng mật khẩu mới.
+
+### Lịch sử đặt bàn
+
+1. Khi đang đăng nhập, chọn ngày, giờ còn bàn và số khách. Điền liên hệ thử, bấm **Gửi yêu cầu đặt bàn** và lưu mã lượt trên trang kết quả. [Đặt bàn](https://ba-anh-em-hutech-demo.vercel.app/dat-ban)
+2. Về **Tài khoản → Lịch sử đặt bàn**, tìm mã vừa tạo và bấm **Xem lượt** để mở chi tiết.
+3. Mở trang tài khoản trong cửa sổ riêng tư và đăng nhập cùng tài khoản. Kiểm tra lượt đặt vẫn xuất hiện trong lịch sử và mở được chi tiết. [Trang tài khoản](https://ba-anh-em-hutech-demo.vercel.app/tai-khoan)
+
+### Xếp lại nhiều bàn cho tiệc
+
+1. Gửi và duyệt một yêu cầu tiệc thử cho 12 khách ở khung giờ tương lai. Dùng tài khoản quản lý, tìm mã lượt trong **Đặt chỗ**, mở chi tiết rồi bấm **Mở sơ đồ phân bàn**. [Cách tạo và duyệt tiệc](#demo-nang-cao) · [Danh sách đặt chỗ](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dat-cho)
+2. Bấm lại bàn đang chọn để bỏ chọn, rồi chọn các bàn trống muốn ghép. Xem mục **Sức chứa phương án**. Khi thiếu chỗ, hệ thống hướng dẫn chọn thêm bàn và khóa nút lưu.
+3. Bấm **Lưu phương án** khi đủ chỗ, rồi tải lại để kiểm tra các bàn đã lưu. Ca kiểm thử trên Vercel đã lưu 2 bàn đủ 16 chỗ cho tiệc 12 khách. Sau khi thử, dùng **Hủy lượt đặt** trong chi tiết lượt thử để giải phóng bàn. [Sơ đồ bàn](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/so-do-ban)
 
 <a name="giao-dien"></a>
 
@@ -381,6 +403,7 @@ Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng
 - **Đặt tiệc và đánh giá** đã thử từ lúc khách gửi yêu cầu đến khi quản lý duyệt tiệc, công bố rồi ẩn bài đánh giá. [Các bước demo](#demo-nang-cao)
 - **VietQR** tạo và hiển thị mã cọc MBBank 200.000 ₫ kèm nội dung chuyển khoản riêng. Phiên kiểm thử dừng ở bước hiển thị mã QR.
 - **Bếp, sơ đồ bàn và báo cáo** đã kiểm tra phiếu đã hủy, thao tác cập nhật bàn trả `409` và tỷ lệ sử dụng bàn khi có bàn đã ngừng hoạt động. [Các bước demo vận hành](#demo-van-hanh)
+- **Tài khoản, lịch sử và xếp bàn tiệc** đã thử đổi mật khẩu, mở lại lượt đặt từ phiên trình duyệt riêng và lưu phương án ghép bàn. [Các bước demo](#demo-tai-khoan-va-ban-tiec)
 
 Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Neon đã áp dụng migration `0006_events_reviews` cho đặt tiệc và đánh giá. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
 
