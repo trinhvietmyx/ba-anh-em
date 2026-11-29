@@ -1,8 +1,13 @@
-import type { operations } from '@ba-anh-em/api-contract';
+import type { components, operations } from '@ba-anh-em/api-contract';
 import { createHttpClient } from './http-client';
 
 export type StaffAccountInput =
   operations['registerEmployee']['requestBody']['content']['application/json'];
+export type StaffRole = components['schemas']['StaffRole'];
+type StaffAccountIssueInput =
+  operations['issueStaffAccount']['requestBody']['content']['application/json'];
+type EmployeeAccount =
+  operations['issueStaffAccount']['responses'][201]['content']['application/json'];
 type AccountList =
   operations['listStaffAccounts']['responses'][200]['content']['application/json'];
 export type AccountDecision = 'approve' | 'reject';
@@ -21,8 +26,9 @@ export const staffAccountsApi = {
   list(signal: AbortSignal) {
     return client.request<AccountList>(path, { signal });
   },
-  issue(body: StaffAccountInput, csrf: string) {
-    return client.request<void>(path, {
+  issue(input: StaffAccountInput, role: StaffRole, csrf: string) {
+    const body: StaffAccountIssueInput = { ...input, role };
+    return client.request<EmployeeAccount>(path, {
       method: 'POST',
       body,
       headers: { 'X-CSRF-Token': csrf },

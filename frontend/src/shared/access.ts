@@ -1,8 +1,17 @@
+import type { StaffRole } from '../api/staff-accounts-api';
+
 export const ROLE_LABELS = {
   customer: 'Khách hàng',
   employee: 'Nhân viên',
   admin: 'Quản trị viên (Admin)',
 } as const;
+
+export const STAFF_ROLE_LABELS = {
+  employee: ROLE_LABELS.employee,
+  kitchen: 'Nhân viên bếp',
+  manager: 'Quản lý',
+  admin: ROLE_LABELS.admin,
+} satisfies Record<StaffRole, string>;
 
 export type Role = keyof typeof ROLE_LABELS;
 

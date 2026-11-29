@@ -536,6 +536,7 @@ export interface components {
             displayName: string;
             /** Format: uuid */
             id: string;
+            role: components["schemas"]["StaffRole"];
             username: string;
         };
         PendingStaffAccountDto: {
@@ -551,6 +552,10 @@ export interface components {
             /** Format: password */
             password: string;
             username: string;
+        };
+        StaffRole: "employee" | "kitchen" | "manager" | "admin";
+        IssueStaffAccountInputDto: components["schemas"]["StaffAccountInputDto"] & {
+            role?: components["schemas"]["StaffRole"];
         };
         StaffAccountsDto: {
             employees: components["schemas"]["EmployeeAccountDto"][];
@@ -4513,16 +4518,18 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffAccountInputDto"];
+                "application/json": components["schemas"]["IssueStaffAccountInputDto"];
             };
         };
         responses: {
             /** @description Đã cấp tài khoản. */
-            204: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmployeeAccountDto"];
+                };
             };
             /** @description Cần phiên nhân sự hợp lệ. */
             401: {

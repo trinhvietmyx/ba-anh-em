@@ -9,7 +9,9 @@ import {
   staffAccountsKey,
   type AccountDecision,
   type StaffAccountInput,
+  type StaffRole,
 } from '../../api/staff-accounts-api';
+import { STAFF_ROLE_LABELS } from '../../shared/access';
 import {
   Badge,
   Empty,
@@ -55,12 +57,12 @@ export function StaffAccounts() {
     await queryClient.invalidateQueries({ queryKey: staffAccountsKey });
   }
 
-  async function issue(input: StaffAccountInput) {
+  async function issue(input: StaffAccountInput, role: StaffRole) {
     setSendingIssue(true);
     try {
-      await staffAccountsApi.issue(input, session.csrfToken);
+      await staffAccountsApi.issue(input, role, session.csrfToken);
       setIssuing(false);
-      setFeedback('Đã cấp tài khoản. Nhân viên có thể đăng nhập ngay.');
+      setFeedback('Đã cấp tài khoản. Có thể đăng nhập ngay.');
       await refresh();
     } catch (error) {
       if (permissionError(error))
@@ -197,6 +199,7 @@ export function StaffAccounts() {
                     <div className="ops-account-person">
                       <strong>{entry.displayName}</strong>
                       <span>{entry.username}</span>
+                      <span>{STAFF_ROLE_LABELS[entry.role]}</span>
                     </div>
                     <Badge tone={entry.active ? 'success' : 'neutral'}>
                       {entry.active ? 'Đang hoạt động' : 'Ngừng hoạt động'}
@@ -215,7 +218,11 @@ export function StaffAccounts() {
             if (!sendingIssue) setIssuing(false);
           }}
         >
-          <EmployeeAccountForm submit={issue} label="Cấp tài khoản" />
+          <EmployeeAccountForm
+            submit={issue}
+            label="Cấp tài khoản"
+            assignRole
+          />
         </Modal>
       )}
       {review && (
