@@ -3,13 +3,14 @@
 </p>
 
 <h1 align="center">Nhà hàng Ba Anh Em</h1>
+
 <p align="center">Đặt bàn, chọn món trước và vận hành nhà hàng món Việt.</p>
 
 <p align="center">
-  <a href="https://ba-anh-em-hutech-demo.vercel.app/"><strong>Demo Vercel</strong></a> ·
+  <a href="https://ba-anh-em-hutech-demo.vercel.app/"><strong>Mở demo Vercel</strong></a> ·
   <a href="https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dang-nhap"><strong>Đăng nhập vận hành</strong></a> ·
-  <a href="#giao-dien">Bộ ảnh</a> ·
-  <a href="#nghiem-thu-vercel">Nghiệm thu</a> ·
+  <a href="#giao-dien">Giao diện</a> ·
+  <a href="#kien-truc">Kiến trúc</a> ·
   <a href="#cai-dat">Chạy trên máy</a>
 </p>
 
@@ -24,53 +25,65 @@
 <a name="giao-dien"></a>
 <a name="demo"></a>
 
-## Giao diện trên Vercel
+## Trải nghiệm trên Vercel
 
-Ảnh chụp bản Vercel ngày **30/11/2026**. Các luồng phát sinh dữ liệu dùng ví dụ minh họa. Bấm vào từng ảnh để xem bản đầy đủ.
-
-<p align="center"><a href="docs/design/screenshots/vercel/trang-chu.jpg"><img src="docs/design/screenshots/vercel/trang-chu.jpg" alt="Trang chủ Nhà hàng Ba Anh Em trên Vercel" width="1000"></a></p>
-
-### Khách hàng
+Khách đặt bàn trên web hoặc qua chat mà không cần tài khoản. Nhân viên theo dõi lượt đặt, cọc và phiếu bếp.
 
 <table>
   <tr>
     <td align="center"><a href="docs/design/screenshots/vercel/thuc-don.jpg"><img src="docs/design/screenshots/vercel/thuc-don.jpg" alt="Thực đơn" width="448"></a><br><strong>Thực đơn</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/chi-tiet-mon.jpg"><img src="docs/design/screenshots/vercel/chi-tiet-mon.jpg" alt="Chi tiết món" width="448"></a><br><strong>Chi tiết món</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/chon-khung-gio.jpg"><img src="docs/design/screenshots/vercel/chon-khung-gio.jpg" alt="Đặt bàn theo khung giờ" width="448"></a><br><strong>Đặt bàn theo khung giờ</strong></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/chon-khung-gio.jpg"><img src="docs/design/screenshots/vercel/chon-khung-gio.jpg" alt="Chọn khung giờ" width="448"></a><br><strong>Chọn khung giờ</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/kiem-tra-yeu-cau.jpg"><img src="docs/design/screenshots/vercel/kiem-tra-yeu-cau.jpg" alt="Kiểm tra yêu cầu" width="448"></a><br><strong>Kiểm tra yêu cầu</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/tro-ly-dat-ban.jpg"><img src="docs/design/screenshots/vercel/tro-ly-dat-ban.jpg" alt="Đặt bàn qua chat" width="448"></a><br><strong>Đặt bàn qua chat</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/vietqr-minh-hoa.jpg"><img src="docs/design/screenshots/vercel/vietqr-minh-hoa.jpg" alt="VietQR minh họa" width="448"></a><br><strong>VietQR minh họa</strong></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/ket-qua-dat-ban.jpg"><img src="docs/design/screenshots/vercel/ket-qua-dat-ban.jpg" alt="Kết quả đặt bàn" width="448"></a><br><strong>Kết quả đặt bàn</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/chon-mon-truoc.jpg"><img src="docs/design/screenshots/vercel/chon-mon-truoc.jpg" alt="Đặt món trước" width="448"></a><br><strong>Đặt món trước</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/vietqr-minh-hoa.jpg"><img src="docs/design/screenshots/vercel/vietqr-minh-hoa.jpg" alt="Đặt cọc VietQR · minh họa" width="448"></a><br><strong>Đặt cọc VietQR · minh họa</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/tro-ly-dat-ban.jpg"><img src="docs/design/screenshots/vercel/tro-ly-dat-ban.jpg" alt="Đặt bàn qua trợ lý AI" width="448"></a><br><strong>Đặt bàn qua trợ lý AI</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/tra-cuu-dat-cho.jpg"><img src="docs/design/screenshots/vercel/tra-cuu-dat-cho.jpg" alt="Tra cứu đặt chỗ" width="448"></a><br><strong>Tra cứu đặt chỗ</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/dat-tiec.jpg"><img src="docs/design/screenshots/vercel/dat-tiec.jpg" alt="Đặt tiệc và sự kiện" width="448"></a><br><strong>Đặt tiệc và sự kiện</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/danh-gia.jpg"><img src="docs/design/screenshots/vercel/danh-gia.jpg" alt="Đánh giá nhà hàng" width="448"></a><br><strong>Đánh giá nhà hàng</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/dang-nhap-van-hanh.jpg"><img src="docs/design/screenshots/vercel/dang-nhap-van-hanh.jpg" alt="Đăng nhập vận hành" width="448"></a><br><strong>Đăng nhập vận hành</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/so-do-ban.jpg"><img src="docs/design/screenshots/vercel/so-do-ban.jpg" alt="Sơ đồ bàn" width="448"></a><br><strong>Sơ đồ bàn</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/bao-cao.jpg"><img src="docs/design/screenshots/vercel/bao-cao.jpg" alt="Báo cáo vận hành" width="448"></a><br><strong>Báo cáo vận hành</strong></td>
   </tr>
 </table>
 
-<a name="demo-van-hanh"></a>
+Ảnh chụp từ bản Vercel `1e349c8`. Một số màn hình dùng dữ liệu minh họa.
 
-### Vận hành
+<details>
+<summary><strong>Xem thêm giao diện khách hàng</strong></summary>
 
 <table>
   <tr>
+    <td align="center"><a href="docs/design/screenshots/vercel/trang-chu.jpg"><img src="docs/design/screenshots/vercel/trang-chu.jpg" alt="Trang chủ" width="448"></a><br><strong>Trang chủ</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/chi-tiet-mon.jpg"><img src="docs/design/screenshots/vercel/chi-tiet-mon.jpg" alt="Chi tiết món" width="448"></a><br><strong>Chi tiết món</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/vercel/kiem-tra-yeu-cau.jpg"><img src="docs/design/screenshots/vercel/kiem-tra-yeu-cau.jpg" alt="Kiểm tra trước khi gửi" width="448"></a><br><strong>Kiểm tra trước khi gửi</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/ket-qua-dat-ban.jpg"><img src="docs/design/screenshots/vercel/ket-qua-dat-ban.jpg" alt="Kết quả đặt bàn" width="448"></a><br><strong>Kết quả đặt bàn</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/vercel/chon-mon-truoc.jpg"><img src="docs/design/screenshots/vercel/chon-mon-truoc.jpg" alt="Đặt món trước" width="448"></a><br><strong>Đặt món trước</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/tra-cuu-dat-cho.jpg"><img src="docs/design/screenshots/vercel/tra-cuu-dat-cho.jpg" alt="Tra cứu đặt chỗ" width="448"></a><br><strong>Tra cứu đặt chỗ</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/vercel/dat-tiec.jpg"><img src="docs/design/screenshots/vercel/dat-tiec.jpg" alt="Đặt tiệc" width="448"></a><br><strong>Đặt tiệc</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/danh-gia.jpg"><img src="docs/design/screenshots/vercel/danh-gia.jpg" alt="Đánh giá nhà hàng" width="448"></a><br><strong>Đánh giá nhà hàng</strong></td>
+  </tr>
+</table>
+
+</details>
+
+<a name="demo-van-hanh"></a>
+<a name="demo-doi-vai-tro-va-danh-muc-ban"></a>
+
+<details>
+<summary><strong>Xem thêm giao diện vận hành</strong></summary>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/design/screenshots/vercel/dang-nhap-van-hanh.jpg"><img src="docs/design/screenshots/vercel/dang-nhap-van-hanh.jpg" alt="Đăng nhập" width="448"></a><br><strong>Đăng nhập</strong></td>
     <td align="center"><a href="docs/design/screenshots/vercel/van-hanh-dat-cho.jpg"><img src="docs/design/screenshots/vercel/van-hanh-dat-cho.jpg" alt="Quản lý đặt chỗ" width="448"></a><br><strong>Quản lý đặt chỗ</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/so-do-ban.jpg"><img src="docs/design/screenshots/vercel/so-do-ban.jpg" alt="Sơ đồ bàn" width="448"></a><br><strong>Sơ đồ bàn</strong></td>
   </tr>
   <tr>
     <td align="center"><a href="docs/design/screenshots/vercel/chuan-bi-bep.jpg"><img src="docs/design/screenshots/vercel/chuan-bi-bep.jpg" alt="Chuẩn bị bếp" width="448"></a><br><strong>Chuẩn bị bếp</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/bao-cao.jpg"><img src="docs/design/screenshots/vercel/bao-cao.jpg" alt="Báo cáo" width="448"></a><br><strong>Báo cáo</strong></td>
+    <td align="center"><a href="docs/design/screenshots/vercel/doi-chieu-coc.jpg"><img src="docs/design/screenshots/vercel/doi-chieu-coc.jpg" alt="Đối chiếu cọc" width="448"></a><br><strong>Đối chiếu cọc</strong></td>
   </tr>
   <tr>
     <td align="center"><a href="docs/design/screenshots/vercel/quan-tri-thuc-don.jpg"><img src="docs/design/screenshots/vercel/quan-tri-thuc-don.jpg" alt="Quản trị thực đơn" width="448"></a><br><strong>Quản trị thực đơn</strong></td>
@@ -81,16 +94,14 @@
     <td align="center"><a href="docs/design/screenshots/vercel/danh-muc-ban.jpg"><img src="docs/design/screenshots/vercel/danh-muc-ban.jpg" alt="Danh mục bàn" width="448"></a><br><strong>Danh mục bàn</strong></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/design/screenshots/vercel/sua-ban.jpg"><img src="docs/design/screenshots/vercel/sua-ban.jpg" alt="Sửa bàn trong danh mục" width="448"></a><br><strong>Sửa bàn</strong></td>
-    <td align="center"><a href="docs/design/screenshots/vercel/doi-chieu-coc.jpg"><img src="docs/design/screenshots/vercel/doi-chieu-coc.jpg" alt="Đối chiếu tiền cọc" width="448"></a><br><strong>Đối chiếu cọc</strong></td>
+    <td align="center" colspan="2"><a href="docs/design/screenshots/vercel/sua-ban.jpg"><img src="docs/design/screenshots/vercel/sua-ban.jpg" alt="Sửa bàn" width="448"></a><br><strong>Sửa bàn</strong></td>
   </tr>
 </table>
 
-<a name="demo-doi-vai-tro-va-danh-muc-ban"></a>
+</details>
 
-[Demo đổi vai trò và danh mục bàn](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#demo-doi-vai-tro-va-danh-muc-ban) · [Hướng dẫn toàn bộ luồng vận hành](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#demo-van-hanh)
-
-### Điện thoại
+<details>
+<summary><strong>Xem giao diện trên điện thoại</strong></summary>
 
 <table>
   <tr>
@@ -100,29 +111,63 @@
   </tr>
 </table>
 
+</details>
+
 <a name="demo-nang-cao"></a>
 <a name="demo-tai-khoan-va-ban-tiec"></a>
 
-[Demo đặt tiệc, đánh giá và Groq Tool Calling](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#demo-nang-cao) · [Tài khoản khách và xếp bàn tiệc](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#demo-tai-khoan-va-ban-tiec)
+[Kịch bản demo và nghiệm thu](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md) · [Mở trang đặt bàn](https://ba-anh-em-hutech-demo.vercel.app/dat-ban)
+
+## Chức năng theo vai trò
+
+| Người dùng | Có thể thực hiện |
+| --- | --- |
+| **Khách** | Xem thực đơn, đặt bàn, chọn món, tra cứu, đặt tiệc và đánh giá sau bữa ăn. |
+| **Nhân viên và Bếp** | Nhân viên xử lý lượt đặt, xếp bàn và đối chiếu cọc. Bếp cập nhật phiếu món. |
+| **Quản lý và Admin** | Quản lý thực đơn, bàn, đổi/hủy, tiệc, đánh giá và báo cáo. Admin cấp tài khoản và đổi vai trò. |
+
+<a name="kien-truc"></a>
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    Visitor["Khách và nhân sự"] --> Web["React + Vite"]
+    Web -->|"/api/v1"| API["FastAPI"]
+    API --> DB[("PostgreSQL · Neon")]
+    API -->|"Tool Calling"| Groq["Groq"]
+    API -.->|"Tạo URL ảnh QR"| QR["VietQR"]
+    Web -->|"Tải ảnh QR"| QR
+    classDef visitor fill:#f9efe4,stroke:#b99b83,color:#36251b
+    classDef app fill:#efdbc7,stroke:#a35f39,color:#36251b
+    classDef service fill:#fff5e9,stroke:#a35f39,color:#36251b
+    class Visitor visitor
+    class Web,API app
+    class DB,Groq,QR service
+```
+
+PostgreSQL chặn trùng bàn. Chatbot chờ khách xác nhận trước khi tạo lượt. Nhân viên đối chiếu cọc VietQR thủ công.
 
 <a name="kiem-thu"></a>
 <a name="nghiem-thu-vercel"></a>
 
-## Nghiệm thu cuối trên Vercel
+## Kết quả nghiệm thu
 
-Ngày **30/11/2026**, bản `1e349c8` đạt các ca nghiệm thu MVP và ba chức năng nâng cao.
+Bản `1e349c8` đạt các ca nghiệm thu MVP và ba chức năng nâng cao trên Vercel ngày **30/11/2026**.
 
-- **Frontend** đạt 6 bài kiểm thử, lint, kiểm tra kiểu và build.
-- **Backend** đạt 39 bài kiểm thử FastAPI với PostgreSQL. Demo đã thử đặt bàn qua Groq, đổi/hủy, no-show và đối chiếu VietQR bằng giao dịch mô phỏng.
-- **PostgreSQL** chạy migration `0006_events_reviews`, có 30 bàn hoạt động và 64 món công khai. Hai lượt tranh bàn cuối nhận một `201` và một `409`.
+| Lớp | Kết quả |
+| --- | --- |
+| **Frontend** | 6 bài kiểm thử đạt, cùng lint, kiểm tra kiểu và build Vite. |
+| **Backend** | 39 bài kiểm thử với PostgreSQL đạt. Groq đã tạo lượt đặt qua chat trên demo. |
+| **PostgreSQL** | Migration `0006_events_reviews`, 30 bàn hoạt động và 64 món công khai. Hai yêu cầu tranh bàn cuối nhận một `201` và một `409`. |
 
-[Kết quả chi tiết](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#nghiem-thu-vercel) · [Kiểm tra API](https://ba-anh-em-hutech-demo.vercel.app/api/v1/health/ready)
+[Chi tiết nghiệm thu](docs/ai/notes/2026-11-30-huong-dan-demo-vercel.md#nghiem-thu-vercel) · [Kiểm tra API](https://ba-anh-em-hutech-demo.vercel.app/api/v1/health/ready)
 
 <a name="cai-dat"></a>
 
 ## Chạy trên máy
 
-Dùng Node.js 24.16+ trong dòng 24, npm 11 và Docker Compose. Sao chép [`.env.example`](.env.example) thành `.env` ở thư mục gốc rồi điền `POSTGRES_PASSWORD`.
+Cần **Node.js 24.16+ trong dòng 24**, **npm 11** và **Docker Compose**. Sao chép [`.env.example`](.env.example) thành `.env`, rồi điền `POSTGRES_PASSWORD`.
 
 ```bash
 docker compose up -d --build
@@ -131,14 +176,13 @@ npm ci
 npm run dev
 ```
 
-[Cấu hình Groq, VietQR và tài khoản mẫu](docs/ai/notes/2026-11-28-chay-mvp.md) · [Swagger trên máy](http://127.0.0.1:8000/docs)
+[Mở ứng dụng cục bộ](http://127.0.0.1:5173/) · [Swagger](http://127.0.0.1:8000/docs) · [Tài khoản mẫu và cấu hình tích hợp](docs/ai/notes/2026-11-28-chay-mvp.md)
 
-<a name="kien-truc"></a>
 <a name="api"></a>
 <a name="ho-so"></a>
 
-## Tài liệu
+## Mã nguồn và tài liệu
 
-[Đề tài gốc](docs/requirements/yeu-cau-de-tai.txt) · [Thiết kế API](docs/design/2026-11-28-thiet-ke-api.md) · [Thiết kế database](docs/design/2026-11-28-thiet-ke-co-so-du-lieu.md) · [Hồ sơ đồ án](docs/README.md)
+[Frontend](frontend/) · [Backend](backend/) · [Dữ liệu mẫu](database/seed/) · [Thiết kế API](docs/design/2026-11-28-thiet-ke-api.md) · [ERD](docs/design/2026-11-28-thiet-ke-co-so-du-lieu.md) · [Đề tài gốc](docs/requirements/yeu-cau-de-tai.txt) · [Hồ sơ](docs/README.md)
 
 **Nhóm NOOB** gồm Nguyễn Trường Thi, Phạm Phúc Thiện và Trịnh Viết Mỹ.
