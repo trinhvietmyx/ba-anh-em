@@ -13,7 +13,13 @@
   <a href="#cai-dat">Chạy trên máy</a>
 </p>
 
-<p align="center">React · Vite · FastAPI · PostgreSQL · Groq · VietQR</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-167D91?logo=react&amp;logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-8-6752A3?logo=vite&amp;logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/FastAPI-Python-367D67?logo=fastapi&amp;logoColor=white" alt="FastAPI với Python">
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-41698B?logo=postgresql&amp;logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Groq-Tr%E1%BB%A3%20l%C3%BD%20AI-A73C27" alt="Trợ lý AI qua Groq">
+</p>
 
 <a name="giao-dien"></a>
 <a name="demo"></a>
