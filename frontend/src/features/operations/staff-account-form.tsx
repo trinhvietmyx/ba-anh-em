@@ -1,17 +1,24 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ApiServiceError } from '../../api/contracts';
-import type { StaffAccountInput } from '../../api/staff-accounts-api';
+import type {
+  StaffAccountInput,
+  StaffRole,
+} from '../../api/staff-accounts-api';
+import { STAFF_ROLE_LABELS } from '../../shared/access';
 import { Notice } from '../../shared/ui';
 
 export function EmployeeAccountForm({
   submit,
   label,
+  assignRole = false,
 }: {
-  submit: (input: StaffAccountInput) => Promise<void>;
+  submit: (input: StaffAccountInput, role: StaffRole) => Promise<void>;
   label: string;
+  assignRole?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [role, setRole] = useState<StaffRole>('employee');
   const submitting = useRef(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,8 +45,9 @@ export function EmployeeAccountForm({
     setBusy(true);
     setError('');
     try {
-      await submit({ displayName, username, password });
+      await submit({ displayName, username, password }, role);
       form.reset();
+      setRole('employee');
     } catch (failure) {
       setError(
         failure instanceof ApiServiceError && failure.status < 500
@@ -84,6 +92,26 @@ export function EmployeeAccountForm({
         />
         <small>3–64 ký tự, không có khoảng trắng hoặc dấu tiếng Việt.</small>
       </label>
+      {assignRole && (
+        <label className="ops-field">
+          <span>Vai trò</span>
+          <select
+            name="role"
+            className="input"
+            value={role}
+            onChange={(event) =>
+              setRole(event.currentTarget.value as StaffRole)
+            }
+            disabled={busy}
+          >
+            {Object.entries(STAFF_ROLE_LABELS).map(([value, name]) => (
+              <option key={value} value={value}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="ops-field">
         <span>Mật khẩu</span>
         <input

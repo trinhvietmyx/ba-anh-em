@@ -4,6 +4,7 @@ import { staffReturnPath } from '../api/staff-auth.ts';
 
 type AccountList = components['schemas']['StaffAccountsDto'];
 type AccountInput = components['schemas']['StaffAccountInputDto'];
+type IssueAccountInput = components['schemas']['IssueStaffAccountInputDto'];
 type StaffRole = StaffSession['displayRole'];
 type LoginInput = components['schemas']['StaffPasswordLoginDto'] & {
   role: StaffRole;
@@ -24,6 +25,7 @@ const accounts: AccountList = {
       id: 'preview-employee',
       displayName: 'Nhân viên mẫu',
       username: 'demo',
+      role: 'employee',
       active: true,
     },
   ],
@@ -112,14 +114,20 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
     if (path === accountsPath && method === 'GET')
       return Response.json(accounts);
     if (path === accountsPath && method === 'POST') {
-      const { displayName, username } = readBody<AccountInput>(init);
-      accounts.employees.push({
+      const {
+        displayName,
+        username,
+        role: accountRole = 'employee',
+      } = readBody<IssueAccountInput>(init);
+      const entry = {
         id: crypto.randomUUID(),
         displayName,
         username,
+        role: accountRole,
         active: true,
-      });
-      return noContent();
+      };
+      accounts.employees.push(entry);
+      return Response.json(entry, { status: 201 });
     }
 
     const match = /^\/api\/v1\/ops\/staff-accounts\/([^/]+)$/.exec(path);
@@ -132,7 +140,13 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
       accounts.pending.splice(index, 1);
       if (status === 'active') {
         const { id, displayName, username } = entry;
-        accounts.employees.push({ id, displayName, username, active: true });
+        accounts.employees.push({
+          id,
+          displayName,
+          username,
+          role: 'employee',
+          active: true,
+        });
       }
       return noContent();
     }
