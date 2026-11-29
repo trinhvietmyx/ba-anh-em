@@ -20,11 +20,39 @@ from app.services.chat_tools import (
     SearchMenu,
     ToolCall,
     menu_matches,
+    words,
 )
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.IGNORECASE)
+MENU_PRICE_WORDS = {
+    "a",
+    "an",
+    "biet",
+    "cho",
+    "co",
+    "day",
+    "don",
+    "gi",
+    "gia",
+    "hang",
+    "hoi",
+    "la",
+    "minh",
+    "mon",
+    "nao",
+    "nha",
+    "nhat",
+    "o",
+    "re",
+    "thap",
+    "the",
+    "thuc",
+    "toi",
+    "trong",
+    "vay",
+}
 INSTRUCTIONS = (
     "Bạn là trợ lý tiếng Việt của Nhà hàng Ba Anh Em. "
     "Hãy dùng search_menu để tìm món, check_availability để xem giờ còn bàn, "
@@ -121,6 +149,12 @@ def safe_context(body: ChatRequest, items: dict[str, dict]) -> dict | None:
     }
 
 
+def asks_lowest_menu_price(message: str) -> bool:
+    terms = words(message)
+    asks_lowest = {"re", "nhat"} <= terms or {"gia", "thap", "nhat"} <= terms
+    return asks_lowest and terms <= MENU_PRICE_WORDS
+
+
 def reservation_reply(connection: Connection, session: dict, draft: ChatDraft) -> dict:
     if draft.date is None:
         return {"nextField": "date", "text": "Bạn muốn đến ngày nào?"}
@@ -195,6 +229,17 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
         if item["available"] and (max_price is None or item["price"] <= max_price)
     }
     context = safe_context(body, items)
+    if asks_lowest_menu_price(body.message):
+        if not items:
+            return "menu", {"text": "Chưa có món phù hợp đang nhận đặt trước."}
+        price = min(item["price"] for item in items.values())
+        dish_ids = [dish_id for dish_id, item in items.items() if item["price"] == price][:5]
+        formatted_price = f"{price:,}".replace(",", ".")
+        return "menu", {
+            "text": f"Giá thấp nhất của món đang nhận đặt trước là {formatted_price} ₫.",
+            "dishes": [items[dish_id] for dish_id in dish_ids],
+            "menuContext": {"terms": [], **(context or {}), "dishIds": dish_ids},
+        }
     messages = model_messages(body, context)
     tools = [MENU_TOOL, *BOOKING_TOOLS]
     tool_names = []

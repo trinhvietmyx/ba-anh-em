@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import httpx
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 
 PREFIX = "/api/v1"
@@ -179,6 +180,38 @@ def test_groq_executes_catalog_tool_then_uses_its_result(client, monkeypatch):
     assert result.status_code == 201, result.text
     assert result.json()["toolCalls"] == ["search_menu"]
     assert [dish["id"] for dish in result.json()["dishes"]] == ["ga-nuong-la-chanh"]
+
+
+@pytest.mark.parametrize("question", ["món gì rẻ nhất", "món rẻ nhất", "mon nao re nhat?"])
+def test_chat_returns_lowest_price_across_the_available_menu(client, monkeypatch, question):
+    from app.services import chat
+
+    def provider(messages, tools):
+        return {
+            "tool_calls": [
+                {
+                    "id": "call_menu",
+                    "type": "function",
+                    "function": {
+                        "name": "search_menu",
+                        "arguments": '{"query":"món gì rẻ nhất"}',
+                    },
+                }
+            ]
+        }
+
+    monkeypatch.setattr(chat, "groq_message", provider)
+    response = client.post(
+        f"{PREFIX}/chat/messages",
+        headers=guest_headers(client),
+        json={"message": question},
+    )
+
+    assert response.status_code == 201, response.text
+    result = response.json()
+    assert {dish["id"] for dish in result["dishes"]} == {"bun-tuoi", "com-trang"}
+    assert {dish["price"] for dish in result["dishes"]} == {19000}
+    assert "19.000" in result["text"]
 
 
 def test_groq_booking_tool_prepares_only_and_confirmation_checks_owner(
