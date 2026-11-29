@@ -7,7 +7,8 @@
 <p align="center">Website đặt bàn, chọn món trước và quản lý phục vụ tại nhà hàng món Việt.</p>
 
 <p align="center">
-  <strong><a href="https://ba-anh-em-hutech-demo.vercel.app/">Mở demo trên Vercel</a></strong>
+  <strong><a href="https://ba-anh-em-hutech-demo.vercel.app/">Mở demo trên Vercel</a></strong> ·
+  <strong><a href="https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dang-nhap">Đăng nhập vận hành</a></strong>
 </p>
 
 <p align="center">
