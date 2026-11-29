@@ -84,6 +84,8 @@ export function operationsPageAccess(
     else if (pathname === OPS_PATHS.deposits) permission = 'deposits.read';
     else if (pathname === OPS_PATHS.kitchen) permission = 'kitchen.read';
     else if (pathname === OPS_PATHS.reports) permission = 'reports.read';
+    else if (pathname === OPS_PATHS.events) permission = 'events.manage';
+    else if (pathname === OPS_PATHS.reviews) permission = 'reviews.manage';
     else if (/^\/van-hanh\/dat-cho\/[^/]+\/doi-huy$/.test(pathname))
       permission = 'reservations.write_changes';
   }

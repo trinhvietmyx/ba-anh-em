@@ -58,6 +58,27 @@ def find_open_tables(
     ).fetchall()
 
 
+def lock_group_tables(
+    conn: Db,
+    start: datetime,
+    end: datetime,
+    guests: int,
+    *,
+    exclude_reservation: UUID | None = None,
+) -> list[Row]:
+    open_tables = find_open_tables(conn, start, end, 1, exclude_reservation=exclude_reservation)
+    candidates = sorted(open_tables, key=lambda table: -table["seats"])
+    remaining = guests
+    codes = []
+    for table in candidates:
+        codes.append(table["code"])
+        remaining -= table["seats"]
+        if remaining <= 0:
+            locked = find_tables(conn, codes)
+            return locked if sum(row["seats"] for row in locked) >= guests else []
+    return []
+
+
 def find_guest_reservation(
     conn: Db, session_id: UUID, code: str, *, lock: bool = False
 ) -> Row | None:
@@ -115,17 +136,30 @@ def create_reservation(
     guests: int,
     start: datetime,
     end: datetime,
-    hold_until: datetime,
+    hold_until: datetime | None,
     source: str,
+    status: str = "pending",
 ) -> Row:
     row = conn.execute(
         """
         INSERT INTO reservations (
             code, user_id, contact_name, contact_phone, note, guest_count,
-            starts_at, ends_at, hold_until, source
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *
+            starts_at, ends_at, hold_until, source, status
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *
     """,
-        (code, user_id, contact_name, contact_phone, note, guests, start, end, hold_until, source),
+        (
+            code,
+            user_id,
+            contact_name,
+            contact_phone,
+            note,
+            guests,
+            start,
+            end,
+            hold_until,
+            source,
+            status,
+        ),
     ).fetchone()
     assert row is not None
     return row

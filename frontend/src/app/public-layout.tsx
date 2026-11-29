@@ -4,7 +4,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ChatWidget } from '../features/chat/chat';
 import { TemporaryBill } from '../features/preorder/temporary-bill';
 import { useRestaurant } from './restaurant-context';
-import { bookingUsesApi } from '../api/booking-api';
 import '../features/menu/catalog.css';
 
 function Brand() {
@@ -27,12 +26,8 @@ const primaryLinks = [
 ];
 const extraLinks = [
   ['/tra-cuu-dat-cho', 'Tra cứu đặt chỗ'],
-  ...(!bookingUsesApi
-    ? [
-        ['/dat-tiec', 'Đặt tiệc'],
-        ['/danh-gia', 'Đánh giá'],
-      ]
-    : []),
+  ['/dat-tiec', 'Đặt tiệc'],
+  ['/danh-gia', 'Đánh giá'],
 ];
 
 function ExtraNavigation() {

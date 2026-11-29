@@ -6,6 +6,7 @@ from psycopg.errors import ExclusionViolation
 from app.core.errors import fail
 from app.repositories import reservation_changes as changes
 from app.repositories import reservations as records
+from app.repositories.advanced import is_event_booking
 from app.repositories.reservations import Db, Row
 from app.schemas.reservation_changes import CreateChange, DecideChange
 from app.services import reservations as bookings
@@ -98,9 +99,14 @@ def reschedule(conn: Db, booking: Row, change: Row, now: datetime) -> Row:
     start, guests = change["proposed_starts_at"], change["proposed_guest_count"]
     validate_new_slot(booking, start, now)
     end = start + bookings.MEAL_DURATION
-    tables = records.find_open_tables(conn, start, end, guests, exclude_reservation=identifier)
-    selected = records.find_tables(conn, [tables[0]["code"]]) if tables else []
-    if not selected or selected[0]["seats"] < guests:
+    if is_event_booking(conn, identifier):
+        selected = records.lock_group_tables(
+            conn, start, end, guests, exclude_reservation=identifier
+        )
+    else:
+        tables = records.find_open_tables(conn, start, end, guests, exclude_reservation=identifier)
+        selected = records.find_tables(conn, [tables[0]["code"]]) if tables else []
+    if sum(table["seats"] for table in selected) < guests:
         fail(
             409,
             "CAPACITY_UNAVAILABLE",
@@ -109,14 +115,15 @@ def reschedule(conn: Db, booking: Row, change: Row, now: datetime) -> Row:
 
     records.set_allocation_state(conn, identifier, ACTIVE_ALLOCATIONS, "released")
     try:
-        records.add_allocation(
-            conn,
-            identifier,
-            selected[0]["id"],
-            start,
-            end,
-            "held" if booking["status"] == "pending" else "committed",
-        )
+        for table in selected:
+            records.add_allocation(
+                conn,
+                identifier,
+                table["id"],
+                start,
+                end,
+                "held" if booking["status"] == "pending" else "committed",
+            )
     except ExclusionViolation:
         fail(409, "CAPACITY_UNAVAILABLE", "Bàn vừa được đặt. Lịch cũ vẫn giữ nguyên.")
     return changes.move_booking(conn, identifier, start, end, guests)
