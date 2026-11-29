@@ -20,6 +20,7 @@
 
 <p align="center">
   <a href="#demo">Xem hành trình</a> ·
+  <a href="#demo-van-hanh">Demo vận hành</a> ·
   <a href="#demo-nang-cao">Demo nâng cao</a> ·
   <a href="#giao-dien">Bộ ảnh giao diện</a> ·
   <a href="#cai-dat">Chạy trên máy</a> ·
@@ -64,6 +65,30 @@ Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc th
 | Bếp | Xem phiếu đặt món theo ca và cập nhật tiến độ chuẩn bị |
 | Quản lý | Cập nhật thực đơn, duyệt yêu cầu tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
 | Quản trị viên | Xem, cấp và duyệt tài khoản nhân sự |
+
+<a name="demo-van-hanh"></a>
+
+## Demo bếp, sơ đồ bàn và báo cáo trên Vercel
+
+Dùng dữ liệu thử và tài khoản quản lý do nhóm cấp. Tạo một yêu cầu tiệc ở khung giờ tương lai, duyệt yêu cầu rồi lưu mã, ngày và giờ của lượt đặt. Giữ phiên trình duyệt của khách để sửa món trên đúng lượt. Luồng duyệt tiệc tạo lượt đã xác nhận để thử ngay phần bếp. [Các bước đặt tiệc](#demo-nang-cao) · [Đăng nhập vận hành](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dang-nhap)
+
+### Chuẩn bị bếp
+
+1. Từ kết quả đặt bàn, chọn **Chọn món trước**, thêm 2 phần của một món rồi bấm **Lưu món**. Trên màn hình bếp, chọn đúng ngày và giờ. Phiếu theo mã lượt sẽ hiện **Chờ chuẩn bị**. [Chuẩn bị bếp](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/chuan-bi-bep)
+2. Từ kết quả đặt bàn, mở **Sửa món đặt trước**, bấm nút **−** đến khi số lượng về 0 rồi bấm **Lưu món**. Tải lại trang bếp và bật **Chỉ xem món đổi sau khi chốt**. Phiếu vẫn hiện **Đã hủy** và ghi **Bỏ 2 phần**.
+3. Thêm lại món và lưu để phiếu về **Chờ chuẩn bị**. Giữ lượt đã xác nhận để thử sơ đồ bàn. Sau khi thử sơ đồ, hủy lượt thử và tải lại trang bếp để kiểm tra phiếu vẫn hiện **Đã hủy**.
+
+### Sơ đồ bàn
+
+1. Chọn ngày và giờ của lượt thử. Tìm bàn có mã lượt tương ứng và kiểm tra trạng thái **Đã đặt**. [Sơ đồ bàn](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/so-do-ban)
+2. Để kiểm tra qua API, dùng phiên quản lý và bàn dành riêng để thử. Lấy `id` và `version` từ `GET /api/v1/ops/dining-tables`. Gửi `PATCH /api/v1/ops/dining-tables/{table_id}` với `expectedVersion` và thông tin bàn, lần lượt thử `isActive: false` và sức chứa mới khiến lượt đang được xếp thiếu chỗ. Cả hai yêu cầu trả `409`. Tải lại sơ đồ để đối chiếu bàn vẫn hiện **Đã đặt**.
+3. Tìm đúng mã lượt thử, chọn **Hủy lượt đặt** và nhập lý do. Quay lại sơ đồ ở cùng khung giờ để kiểm tra bàn đã được giải phóng khỏi lượt đó. [Danh sách đặt chỗ](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dat-cho)
+
+### Báo cáo
+
+1. Đặt **Từ ngày** và **Đến ngày** bằng ngày phục vụ của lượt thử, rồi chọn **Nhóm theo → Ngày**. Đối chiếu các thẻ **Lượt đặt**, **Sử dụng bàn** và dòng **Đã hủy** trong bảng trạng thái. [Báo cáo](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/bao-cao)
+2. Chọn **Tuần** hoặc **Tháng** để xem cách gộp số liệu. Chỉ số **Sử dụng bàn** tính thời lượng đã xếp trong kỳ trên các bàn đang hoạt động.
+3. Đối chiếu với ca kiểm thử trên Vercel. Khi thêm một lượt hoàn thành gắn với bàn đã ngừng hoạt động, tổng lượt và số lượt hoàn thành tăng 1, còn tỷ lệ sử dụng bàn giữ nguyên. [Ca kiểm thử báo cáo](backend/tests/test_required_workflows.py)
 
 <a name="demo-nang-cao"></a>
 
@@ -355,6 +380,7 @@ Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng
 - **Groq** dùng `qwen/qwen3.8-27b`. Đã xác nhận `search_menu` trả về hai món gà và `prepare_booking` tạo nháp hợp lệ.
 - **Đặt tiệc và đánh giá** đã thử từ lúc khách gửi yêu cầu đến khi quản lý duyệt tiệc, công bố rồi ẩn bài đánh giá. [Các bước demo](#demo-nang-cao)
 - **VietQR** tạo và hiển thị mã cọc MBBank 200.000 ₫ kèm nội dung chuyển khoản riêng. Phiên kiểm thử dừng ở bước hiển thị mã QR.
+- **Bếp, sơ đồ bàn và báo cáo** đã kiểm tra phiếu đã hủy, thao tác cập nhật bàn trả `409` và tỷ lệ sử dụng bàn khi có bàn đã ngừng hoạt động. [Các bước demo vận hành](#demo-van-hanh)
 
 Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Neon đã áp dụng migration `0006_events_reviews` cho đặt tiệc và đánh giá. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
 
