@@ -17,6 +17,7 @@ from app.services.chat_menu import (
     PREFERENCES,
     PREVIOUS_DISHES,
     TOTAL_REQUEST,
+    fallback_menu_reply,
     format_price,
     meal_preferences,
     meal_reply,
@@ -308,6 +309,7 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
         for dish_id, item in candidates.items()
         if budget is None or item["price"] <= budget
     }
+    reference_items = items if references_prior else {}
     messages = model_messages(body, {**context, "dishes": menu_facts(prior)} if context else None)
     tools = [MENU_TOOL, *BOOKING_TOOLS]
     tool_names = []
@@ -316,17 +318,17 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
         call = selected_tool(message)
         if call is not None:
             name = call.function.name
-            tool_names.append(name)
             if name != "search_menu":
                 return "reservation", {
                     **booking_tool(connection, session, call, None),
-                    "toolCalls": tool_names,
+                    "toolCalls": [name],
                 }
             args = SearchMenu.model_validate_json(call.function.arguments)
             matches = menu_matches(items, args)
             if not matches and references_prior:
                 matches = menu_matches(items, SearchMenu(max_price=args.max_price))
             items = matches
+            tool_names.append(name)
             if not items:
                 return "menu", {
                     "text": "Mình chưa tìm thấy món phù hợp. Bạn muốn thử nguyên liệu hoặc mức giá khác không?",
@@ -351,8 +353,24 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
                 raise
             message = groq_message(messages, tools, finish=True)
             reply = MenuSuggestion.model_validate_json(message.get("content"))
+    except HTTPException as exc:
+        code = (exc.headers or {}).get("X-Error-Code")
+        if code not in {"CHAT_RATE_LIMITED", "CHAT_UNAVAILABLE"}:
+            raise
+        reply = None
     except (ValueError, TypeError, ValidationError):
-        fail(503, "CHAT_UNAVAILABLE", "Trợ lý tạm gián đoạn. Bạn vẫn có thể đặt bàn bằng form.")
+        reply = None
+    if reply is None:
+        return "menu", {
+            **fallback_menu_reply(
+                reference_items if references_prior else items,
+                question,
+                {**(context or {}), "maxPrice": budget, "dishIds": list(prior)},
+                previous=references_prior,
+                searched="search_menu" in tool_names,
+            ),
+            "toolCalls": tool_names,
+        }
     dish_ids = list(dict.fromkeys(dish_id for dish_id in reply.dishIds if dish_id in items))[:5]
     return "menu", {
         "text": reply.text,

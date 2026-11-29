@@ -2,7 +2,7 @@ import re
 from decimal import Decimal
 
 from app.repositories.reservations import Row
-from app.services.chat_tools import SearchMenu, menu_matches, normalize_text
+from app.services.chat_tools import SearchMenu, menu_matches, normalize_text, words
 
 GUEST_COUNTS = {
     "mot": 1,
@@ -35,6 +35,49 @@ PREVIOUS_DISHES = re.compile(
     r"mon (?:do|nay|dau tien|thu hai|cuoi cung)|vua goi y)\b"
 )
 TOTAL_REQUEST = re.compile(r"^(?:vay )?(?:tong|tong cong|tong gia|tat ca)(?: het| la)? bao nhieu\b")
+MENU_BROWSE = re.compile(r"\b(mon|thuc don|goi y|an gi|nen an)\b")
+MENU_FILLER = {
+    "a",
+    "an",
+    "ban",
+    "bao",
+    "biet",
+    "cho",
+    "co",
+    "con",
+    "danh",
+    "day",
+    "don",
+    "dang",
+    "duoc",
+    "gi",
+    "gia",
+    "goi",
+    "hang",
+    "hay",
+    "hoi",
+    "khong",
+    "la",
+    "loai",
+    "minh",
+    "mon",
+    "nao",
+    "nha",
+    "nhieu",
+    "nhe",
+    "nhi",
+    "o",
+    "thuc",
+    "tien",
+    "tim",
+    "toi",
+    "trong",
+    "va",
+    "vay",
+    "xem",
+    "xin",
+    "y",
+}
 PREFERENCES = {
     "ga",
     "bo",
@@ -189,4 +232,70 @@ def meal_reply(items: dict[str, Row], context: dict) -> dict:
         "text": text,
         "dishes": dishes,
         "menuContext": {**context, "dishIds": [item["id"] for item in dishes]},
+    }
+
+
+def fallback_menu_reply(
+    items: dict[str, Row], question: str, context: dict, *, previous: bool, searched: bool
+) -> dict:
+    if RESTRICTION.search(question) or re.search(r"\b(co chua|an toan|tiep xuc cheo)\b", question):
+        return {
+            "text": "Bạn hỏi nhân viên để xác nhận nguyên liệu và thông tin dị ứng trước khi chọn món.",
+            "menuContext": context,
+        }
+    if previous:
+        dishes = list(items.values())
+        position = next(
+            (
+                index
+                for phrase, index in (
+                    ("mon dau tien", 0),
+                    ("mon thu hai", 1),
+                    ("mon cuoi cung", -1),
+                )
+                if phrase in question
+            ),
+            None,
+        )
+        if position is not None:
+            if not dishes or position >= len(dishes):
+                return {"text": "Bạn cho mình xin tên món muốn hỏi nhé.", "menuContext": context}
+            dishes = [dishes[position]]
+    elif searched:
+        dishes = list(items.values())
+    else:
+        exact = [
+            item
+            for item in items.values()
+            if re.search(rf"\b{re.escape(normalize_text(item['name']))}\b", question)
+        ]
+        terms = words(re.sub(r"\bgoi y\b", "", question)) - MENU_FILLER
+        query = " ".join(sorted(terms))[:100]
+        if exact:
+            dishes = exact
+        elif query:
+            dishes = list(menu_matches(items, SearchMenu(query=query)).values())
+        elif MENU_BROWSE.search(question):
+            dishes = meal_dishes(items, {"party": None, "maxPrice": None, "terms": []})
+        else:
+            return {
+                "text": "Bạn muốn xem món nào, hỏi giá hay đặt bàn? Bạn có thể nhắn tên món hoặc ngày, giờ và số khách.",
+                "menuContext": context,
+            }
+    dishes = dishes[:5]
+    if not dishes:
+        return {
+            "text": "Mình chưa tìm thấy món đang nhận đặt trước phù hợp. Bạn muốn thử tên món khác không?",
+            "menuContext": context,
+        }
+    text = "Đây là các món phù hợp đang nhận đặt trước."
+    if len(dishes) == 1:
+        dish = dishes[0]
+        text = f"{dish['name']} hiện có giá {format_price(dish['price'])}."
+    return {
+        "text": text,
+        "dishes": dishes,
+        "menuContext": context
+        if previous
+        else {**context, "dishIds": [dish["id"] for dish in dishes]},
     }
