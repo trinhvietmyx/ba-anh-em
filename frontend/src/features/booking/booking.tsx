@@ -1624,6 +1624,16 @@ function SavedBookingResult({ reference }: { reference: string }) {
           </Link>
         </div>
       </GuestSummary>
+      {booking.status === 'completed' && (
+        <Panel>
+          <Link
+            className="button secondary"
+            to={'/danh-gia?id=' + encodeURIComponent(booking.id)}
+          >
+            Đánh giá nhà hàng
+          </Link>
+        </Panel>
+      )}
       <LiveBookingChanges key={booking.id} booking={booking} />
     </BookingFrame>
   );

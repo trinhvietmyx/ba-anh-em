@@ -52,6 +52,17 @@ const MenuCategories = screen(
 );
 const ReviewForm = screen(extensions, 'ReviewForm');
 const ReviewOperations = screen(extensions, 'ReviewOperations');
+const LiveEventRequest = screen(
+  () => import('../features/extensions/live-events'),
+  'LiveEventRequest',
+);
+const LiveReviews = screen(
+  () => import('../features/extensions/live-reviews'),
+  'LiveReviews',
+);
+const moderation = () => import('../features/extensions/live-moderation');
+const LiveEventOperations = screen(moderation, 'LiveEventOperations');
+const LiveReviewOperations = screen(moderation, 'LiveReviewOperations');
 const OpsDeposits = screen(operations, 'OpsDeposits');
 const OpsDetail = screen(operations, 'OpsDetail');
 const OpsFloor = screen(operations, 'OpsFloor');
@@ -154,12 +165,16 @@ export function AppRoutes() {
                   bookingUsesApi ? <LiveBookingLookup /> : <BookingLookup />
                 }
               />
-              {!bookingUsesApi && (
-                <>
-                  <Route path="dat-tiec" element={<EventRequest />} />
-                  <Route path="danh-gia" element={<ReviewForm />} />
-                </>
-              )}
+              <Route
+                path="dat-tiec"
+                element={
+                  bookingUsesApi ? <LiveEventRequest /> : <EventRequest />
+                }
+              />
+              <Route
+                path="danh-gia"
+                element={bookingUsesApi ? <LiveReviews /> : <ReviewForm />}
+              />
               <Route path="*" element={<Recovery />} />
             </Route>
           </Route>
@@ -196,8 +211,22 @@ export function AppRoutes() {
                   bookingUsesApi ? <LiveOpsChanges /> : <ChangeBooking />
                 }
               />
-              <Route path="dat-tiec" element={<EventOperations />} />
-              <Route path="danh-gia" element={<ReviewOperations />} />
+              <Route
+                path="dat-tiec"
+                element={
+                  bookingUsesApi ? <LiveEventOperations /> : <EventOperations />
+                }
+              />
+              <Route
+                path="danh-gia"
+                element={
+                  bookingUsesApi ? (
+                    <LiveReviewOperations />
+                  ) : (
+                    <ReviewOperations />
+                  )
+                }
+              />
             </Route>
           </Route>
         </Routes>

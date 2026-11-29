@@ -12,6 +12,8 @@ const operationsReturnPaths = new Set<string>([
   OPS_PATHS.reports,
   OPS_PATHS.menu,
   OPS_PATHS.categories,
+  OPS_PATHS.events,
+  OPS_PATHS.reviews,
 ]);
 
 function isAllowedReturnTo(value: string) {

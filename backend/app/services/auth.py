@@ -37,6 +37,8 @@ MANAGER_PERMISSIONS = (
         "menu.write",
         "reports.read",
         "reservations.write_changes",
+        "events.manage",
+        "reviews.manage",
     }
 )
 PERMISSIONS = {
@@ -55,6 +57,8 @@ STAFF_PATHS = {
     "/van-hanh/tai-khoan",
     "/van-hanh/thuc-don",
     "/van-hanh/thuc-don/danh-muc",
+    "/van-hanh/dat-tiec",
+    "/van-hanh/danh-gia",
 }
 
 
@@ -116,16 +120,50 @@ def open_session(
         """,
         (user_id, kind, _digest(cookie), csrf, expires_at),
     ).fetchone()
+    set_session_cookie(response, STAFF_COOKIE if kind == "staff" else GUEST_COOKIE, cookie, ttl)
+    return {"id": session["id"], "csrfToken": csrf, "expiresAt": expires_at}
+
+
+def set_session_cookie(response: Response, name: str, token: str, lifetime: timedelta) -> None:
     response.set_cookie(
-        STAFF_COOKIE if kind == "staff" else GUEST_COOKIE,
-        cookie,
-        max_age=int(ttl.total_seconds()),
+        name,
+        token,
+        max_age=int(lifetime.total_seconds()),
         secure=os.getenv("COOKIE_SECURE", "").lower() in {"1", "true"},
         httponly=True,
         samesite="lax",
         path="/api/v1",
     )
-    return {"id": session["id"], "csrfToken": csrf, "expiresAt": expires_at}
+
+
+def retain_guest_access(
+    connection: Connection, request: Request, response: Response, session: dict, starts_at: datetime
+) -> None:
+    # Giữ phiên đã đặt đến sau ngày dùng bữa để khách xem phản hồi và đánh giá.
+    expires_at = starts_at + timedelta(days=14)
+    if session["kind"] != "guest" or session["expires_at"] >= expires_at:
+        return
+    cookie = request.cookies.get(GUEST_COOKIE)
+    if not cookie:
+        return
+    updated = connection.execute(
+        """
+        UPDATE sessions SET expires_at = GREATEST(expires_at, %s)
+        WHERE id = %s AND revoked_at IS NULL RETURNING expires_at
+        """,
+        (expires_at, session["id"]),
+    ).fetchone()
+    if updated is None:
+        return
+    expires_at = updated["expires_at"]
+    connection.execute(
+        """
+        UPDATE reservation_grants SET expires_at = %s
+        WHERE session_id = %s AND expires_at < %s
+        """,
+        (expires_at, session["id"], expires_at),
+    )
+    set_session_cookie(response, GUEST_COOKIE, cookie, expires_at - datetime.now(UTC))
 
 
 def session_info(session: dict) -> dict:

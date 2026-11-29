@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from app.api.dependencies import (
     Database,
@@ -40,7 +40,7 @@ from app.schemas.reservations import (
     UpdatePreparation,
     UpdateService,
 )
-from app.services import reservation_changes
+from app.services import auth, reservation_changes
 from app.services import reservations as service
 
 router = APIRouter(tags=["Đặt bàn và vận hành"])
@@ -63,9 +63,16 @@ def availability(
 
 @router.post("/reservations", response_model=GuestReservation, status_code=201)
 def create_reservation(
-    conn: Database, session: GuestWrite, body: CreateReservation, request_key: RequestKey
+    conn: Database,
+    session: GuestWrite,
+    body: CreateReservation,
+    request_key: RequestKey,
+    request: Request,
+    response: Response,
 ) -> Row:
-    return service.create_booking(conn, session, body, request_key)
+    booking = service.create_booking(conn, session, body, request_key)
+    auth.retain_guest_access(conn, request, response, session, booking["starts_at"])
+    return booking
 
 
 @router.get("/guest/reservation-attempts", response_model=GuestReservation)
@@ -96,9 +103,20 @@ def guest_change_requests(conn: Database, session: Guest, code: str) -> Row:
 
 @router.post("/reservations/{code}/change-requests", response_model=ChangeRequest, status_code=201)
 def create_change_request(
-    conn: Database, session: GuestWrite, code: str, body: CreateChange, request_key: RequestKey
+    conn: Database,
+    session: GuestWrite,
+    code: str,
+    body: CreateChange,
+    request_key: RequestKey,
+    request: Request,
+    response: Response,
 ) -> Row:
-    return reservation_changes.create_change(conn, session, code, body, request_key)
+    change = reservation_changes.create_change(conn, session, code, body, request_key)
+    if body.date and body.time:
+        auth.retain_guest_access(
+            conn, request, response, session, service.slot_start(body.date, body.time)
+        )
+    return change
 
 
 @router.get("/ops/reservations", response_model=ReservationPage)

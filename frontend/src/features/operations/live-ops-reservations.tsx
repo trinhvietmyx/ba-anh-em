@@ -296,6 +296,7 @@ const actionLabels: Record<ServiceEventInput['action'], string> = {
 };
 const historyLabels: Record<string, string> = {
   reservation_created: 'Tạo lượt đặt',
+  event_accepted: 'Đã duyệt và phân bàn cho tiệc',
   preorder_replaced: 'Cập nhật món đặt trước',
   allocation_replaced: 'Đổi bàn',
   hold_expired: 'Hết hạn giữ bàn',

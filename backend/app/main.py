@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.dependencies import Database
-from app.api.routes import auth, catalog, chat, deposits, reservations
+from app.api.routes import advanced, auth, catalog, chat, deposits, reservations
 
 app = FastAPI(title="Nhà hàng Ba Anh Em", version="1.0.0")
 PREFIX = "/api/v1"
@@ -14,6 +14,7 @@ app.include_router(catalog.router, prefix=PREFIX)
 app.include_router(reservations.router, prefix=PREFIX)
 app.include_router(deposits.router, prefix=PREFIX)
 app.include_router(chat.router, prefix=PREFIX)
+app.include_router(advanced.router, prefix=PREFIX)
 
 
 @app.exception_handler(RequestValidationError)
