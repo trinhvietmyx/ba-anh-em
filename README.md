@@ -7,6 +7,10 @@
 <p align="center">Website đặt bàn, chọn món trước và quản lý phục vụ tại nhà hàng món Việt.</p>
 
 <p align="center">
+  <strong><a href="https://ba-anh-em-hutech-demo.vercel.app/">Mở demo trên Vercel</a></strong>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/React-19-167D91?logo=react&amp;logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-6752A3?logo=vite&amp;logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/FastAPI-Python-367D67?logo=fastapi&amp;logoColor=white" alt="FastAPI với Python">
@@ -47,8 +51,8 @@ Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc th
 
 **Thử một lượt hoàn chỉnh**
 
-1. Vào **Đặt bàn**, chọn ngày, giờ, số khách và gửi yêu cầu. Lưu mã lượt hoặc mở lại kết quả trong cùng phiên.
-2. Mở **Chọn món trước**, thêm món rồi lưu. Màn **Đặt cọc VietQR** hiển thị số tiền, hạn chuyển và nội dung đối chiếu khi đã cấu hình tài khoản nhận.
+1. Vào **Đặt bàn**, chọn ngày, giờ, số khách và gửi yêu cầu. Bạn cũng có thể mở **Trợ lý AI** để hỏi món rồi đặt bàn trong hội thoại. Lưu mã lượt hoặc mở lại kết quả trong cùng phiên.
+2. Mở **Chọn món trước**, thêm món rồi lưu. Trên trang **Đặt cọc VietQR**, chọn **Tạo mã VietQR** để xem mã QR 200.000 ₫, hạn cọc và nội dung chuyển khoản riêng của lượt đặt.
 3. Đăng nhập vận hành bằng tài khoản có quyền. Mở **Đặt chỗ** và **Sơ đồ bàn** theo ngày, giờ của lượt vừa tạo. Ở **Đối chiếu cọc**, kiểm tra bằng chứng giao dịch rồi lưu kết quả.
 4. Mở **Chuẩn bị bếp** để đổi tiến độ phiếu. Dùng **Báo cáo** để xem lại lượt và tiền cọc trong kỳ.
 
@@ -313,11 +317,16 @@ Mở [Swagger trên máy](http://127.0.0.1:8000/docs) để xem schema và thử
 | Backend | Cài `requirements-dev.txt` rồi chạy `python -m ruff check .` và `python -m pytest` trong `backend/` |
 | PostgreSQL | Đặt `TEST_DATABASE_URL` trỏ tới database kiểm thử. Bộ test tạo schema riêng để chạy migration và dữ liệu mẫu. |
 
-Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ và ngữ cảnh xác nhận đặt qua chat. Tích hợp Groq trong kiểm thử dùng phản hồi giả lập.
+Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ và ngữ cảnh xác nhận đặt qua chat. Các ca kiểm thử tự động của Groq dùng phản hồi giả lập.
 
 Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng giờ tranh bàn cuối nhận lần lượt một kết quả `201` và một kết quả `409`. Gửi lại cùng khóa trả cùng mã lượt, phiên khách khác nhận `404`, và tổng tiền món được tính từ đơn giá tại backend.
 
-**Vercel.** Chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần PostgreSQL, `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. Cấu hình Groq và VietQR trước khi nghiệm thu công khai. URL demo sẽ bổ sung sau khi triển khai. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
+**Đã kiểm tra trên demo công khai**
+
+- **Chatbot Groq** dùng `qwen/qwen3.8-27b` để tư vấn từ thực đơn. Với yêu cầu gợi ý hai món gà dưới 400.000 ₫ mỗi món, cửa sổ chat trả về gà hấp hành gừng 289.000 ₫ và gà nướng muối ớt 239.000 ₫.
+- **VietQR** tạo và hiển thị mã cọc MBBank 200.000 ₫ kèm nội dung chuyển khoản riêng. Phiên kiểm thử dừng ở bước hiển thị mã QR.
+
+Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
 
 <a name="ho-so"></a>
 
