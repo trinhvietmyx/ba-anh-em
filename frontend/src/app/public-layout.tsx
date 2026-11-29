@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, Flame, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ChatWidget } from '../features/chat/chat';
+import { bookingUsesApi } from '../api/booking-api';
 import { TemporaryBill } from '../features/preorder/temporary-bill';
 import { useRestaurant } from './restaurant-context';
 import '../features/menu/catalog.css';
@@ -28,6 +29,7 @@ const extraLinks = [
   ['/tra-cuu-dat-cho', 'Tra cứu đặt chỗ'],
   ['/dat-tiec', 'Đặt tiệc'],
   ['/danh-gia', 'Đánh giá'],
+  ...(bookingUsesApi ? [['/tai-khoan', 'Tài khoản']] : []),
 ];
 
 function ExtraNavigation() {

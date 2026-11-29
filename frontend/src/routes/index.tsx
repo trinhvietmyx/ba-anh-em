@@ -42,6 +42,10 @@ const LiveDeposit = screen(
   'LiveDeposit',
 );
 const BookingLookup = screen(extensions, 'BookingLookup');
+const CustomerAccount = screen(
+  () => import('../features/customer/customer-account'),
+  'CustomerAccount',
+);
 const ChangeBooking = screen(extensions, 'ChangeBooking');
 const EventOperations = screen(extensions, 'EventOperations');
 const EventRequest = screen(extensions, 'EventRequest');
@@ -159,6 +163,9 @@ export function AppRoutes() {
               />
               <Route path="dat-ban/ket-qua" element={<BookingResult />} />
               <Route path="tro-ly" element={<Home />} />
+              {bookingUsesApi && (
+                <Route path="tai-khoan" element={<CustomerAccount />} />
+              )}
               <Route
                 path="tra-cuu-dat-cho"
                 element={

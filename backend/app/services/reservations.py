@@ -11,6 +11,7 @@ from psycopg.errors import ExclusionViolation
 from pydantic import BaseModel
 
 from app.core.errors import fail
+from app.repositories import advanced as events_repository
 from app.repositories import reservations as repository
 from app.repositories.reservations import Db, Row
 from app.schemas.reservations import (
@@ -132,6 +133,16 @@ def deposit_summary(deposit: Row | None, *, cancelled: bool = False) -> Row | No
         "expires_at": deposit["expires_at"],
         "status": status,
         "status_reason": reason,
+    }
+
+
+def customer_history(conn: Db, session: Row, cursor: str | None, limit: int) -> Row:
+    rows = repository.list_customer_reservations(
+        conn, session["user_id"], session["id"], cursor, limit + 1
+    )
+    return {
+        "items": [summary(conn, row, guest=True) for row in rows[:limit]],
+        "next_cursor": rows[limit - 1]["code"] if len(rows) > limit else None,
     }
 
 
@@ -427,21 +438,27 @@ def allocate_tables(conn: Db, session: Row, identifier: UUID, body: AssignTables
         fail(409, "ALLOCATION_CLOSED", "Lượt đặt này đã đóng chỉnh sửa bàn.")
     if row["ends_at"] <= datetime.now(UTC):
         fail(409, "ALLOCATION_CLOSED", "Thời lượng sử dụng bàn đã kết thúc.")
-    if len(body.table_codes) != 1:
+    if len(body.table_codes) != len(set(body.table_codes)):
+        fail(422, "DUPLICATE_TABLE", "Mỗi bàn chỉ được chọn một lần.")
+    if len(body.table_codes) > 1 and not events_repository.is_event_booking(conn, identifier):
         fail(422, "SINGLE_TABLE_REQUIRED", "Chọn một bàn đủ sức chứa cho mỗi lượt.")
     tables = repository.find_tables(conn, body.table_codes)
-    if not tables or tables[0]["seats"] < row["guest_count"]:
-        fail(409, "CAPACITY_UNAVAILABLE", "Bàn không hoạt động hoặc không đủ chỗ.")
+    if (
+        len(tables) != len(body.table_codes)
+        or sum(table["seats"] for table in tables) < row["guest_count"]
+    ):
+        fail(409, "CAPACITY_UNAVAILABLE", "Bàn đã chọn không hoạt động hoặc không đủ chỗ.")
     repository.set_allocation_state(conn, identifier, ["held", "committed"], "released")
     try:
-        repository.add_allocation(
-            conn,
-            identifier,
-            tables[0]["id"],
-            row["starts_at"],
-            row["ends_at"],
-            "held" if row["status"] == "pending" else "committed",
-        )
+        for table in tables:
+            repository.add_allocation(
+                conn,
+                identifier,
+                table["id"],
+                row["starts_at"],
+                row["ends_at"],
+                "held" if row["status"] == "pending" else "committed",
+            )
     except ExclusionViolation:
         fail(409, "CAPACITY_UNAVAILABLE", "Bàn vừa được xếp cho lượt khác.")
     repository.record_event(
@@ -540,7 +557,8 @@ def floorplan(conn: Db, day: date, hour: str, area: str | None) -> Row:
             }
         )
     reservations = [
-        summary(conn, row) for row in repository.overlapping_reservations(conn, start, end)
+        {**summary(conn, row), "allows_multiple_tables": row["allows_multiple_tables"]}
+        for row in repository.overlapping_reservations(conn, start, end)
     ]
     if area:
         reservations = [

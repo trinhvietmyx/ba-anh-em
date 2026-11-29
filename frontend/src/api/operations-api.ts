@@ -15,8 +15,11 @@ export type OpsSummary = ListResponse['items'][number] & ReservationCode;
 type Listing = Omit<ListResponse, 'items'> & { items: OpsSummary[] };
 export type OpsReservation =
   Detail['responses'][200]['content']['application/json'] & ReservationCode;
+export type OpsFloorReservation = OpsSummary & {
+  allowsMultipleTables?: boolean;
+};
 export type OpsFloorplan = Omit<FloorResponse, 'reservations'> & {
-  reservations: OpsSummary[];
+  reservations: OpsFloorReservation[];
 };
 type KitchenResponse = Kitchen['responses'][200]['content']['application/json'];
 export type KitchenStatus = 'pending' | 'preparing' | 'ready' | 'cancelled';
