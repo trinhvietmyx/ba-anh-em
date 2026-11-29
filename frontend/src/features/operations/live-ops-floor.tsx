@@ -81,6 +81,13 @@ export function LiveOpsFloor() {
       <PageHead
         title="Sơ đồ bàn"
         description="Chọn ngày và giờ để xem bàn trống hoặc phân bàn."
+        action={
+          staff.permissions.includes('menu.write') && (
+            <Link className="button secondary" to={OPS_PATHS.tableCatalog}>
+              Danh mục bàn
+            </Link>
+          )
+        }
       />
       <div className="ops-filters" role="group" aria-label="Bộ lọc sơ đồ bàn">
         <DateField value={date} onChange={(value) => shift(value, time)} />

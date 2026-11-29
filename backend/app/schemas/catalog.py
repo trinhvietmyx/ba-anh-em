@@ -79,5 +79,12 @@ class DiningTable(DiningTableInput):
     version: int
 
 
+class DiningArea(BaseModel):
+    id: str
+    name: str
+    isActive: bool
+
+
 class DiningTableList(BaseModel):
     items: list[DiningTable]
+    areas: list[DiningArea]

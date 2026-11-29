@@ -9,6 +9,53 @@ from test_deposits import match_evidence, set_test_payee
 from app.services.reservations import VENUE_ZONE
 
 
+def test_table_catalog_lists_areas_without_tables_and_preserves_login_destination(
+    client, demo_password, database_url
+):
+    with psycopg.connect(database_url) as connection:
+        area_id = str(
+            connection.execute(
+                "INSERT INTO dining_areas (code, name) VALUES (%s, %s) RETURNING id",
+                ("TEST-CATALOG", "Khu vực chưa có bàn"),
+            ).fetchone()[0]
+        )
+
+    table_url = f"{BASE}/ops/dining-tables"
+    sign_in(client, "employee", demo_password)
+    assert client.get(table_url).status_code == 403
+
+    destination = "/van-hanh/so-do-ban/danh-muc"
+    login = client.post(
+        f"{BASE}/ops/sessions",
+        json={
+            "username": "demo-manager",
+            "password": demo_password,
+            "returnTo": destination,
+        },
+    )
+    assert login.status_code == 201
+    response = client.get(table_url)
+    assert response.status_code == 200
+    data = response.json()
+    assert {"id": area_id, "name": "Khu vực chưa có bàn", "isActive": True} in data["areas"]
+    assert all(table["areaId"] != area_id for table in data["items"])
+    assert login.json()["location"] == destination
+
+    headers = {"X-CSRF-Token": login.json()["csrfToken"]}
+    body = {"code": "TEST-CATALOG", "areaId": area_id, "seats": 4}
+    created = client.post(table_url, json=body, headers=headers)
+    assert created.status_code == 201, created.text
+    table = created.json()
+    edited = client.patch(
+        f"{table_url}/{table['id']}",
+        json={**body, "seats": 6, "expectedVersion": table["version"]},
+        headers=headers,
+    )
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["seats"] == 6
+    assert edited.json()["version"] == table["version"] + 1
+
+
 def booking_for_staff(client, code):
     response = client.get(f"{BASE}/ops/reservations", params={"q": code})
     assert response.status_code == 200, response.text

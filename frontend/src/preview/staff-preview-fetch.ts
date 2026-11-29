@@ -26,6 +26,7 @@ const accounts: AccountList = {
       displayName: 'Nhân viên mẫu',
       username: 'demo',
       role: 'employee',
+      status: 'active',
       active: true,
     },
   ],
@@ -96,6 +97,7 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
     return Response.json({
       displayName: role === 'admin' ? 'Quản trị viên mẫu' : 'Nhân viên mẫu',
       displayRole: role as StaffRole,
+      user: { id: `preview-${role}` },
       permissions: [],
       csrfToken: 'ui-preview',
       expiresAt: '2099-01-01T00:00:00.000Z',
@@ -119,11 +121,12 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
         username,
         role: accountRole = 'employee',
       } = readBody<IssueAccountInput>(init);
-      const entry = {
+      const entry: AccountList['employees'][number] = {
         id: crypto.randomUUID(),
         displayName,
         username,
         role: accountRole,
+        status: 'active',
         active: true,
       };
       accounts.employees.push(entry);
@@ -132,11 +135,21 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
 
     const match = /^\/api\/v1\/ops\/staff-accounts\/([^/]+)$/.exec(path);
     if (match && method === 'PATCH') {
+      const { status, role: nextRole } = readBody<
+        Partial<components['schemas']['AccountDecisionDto']> & {
+          role?: components['schemas']['StaffRole'];
+        }
+      >(init);
+      if (nextRole) {
+        const account = accounts.employees.find(({ id }) => id === match[1]);
+        if (!account)
+          return fail(404, 'DEMO_ACCOUNT', 'Không tìm thấy tài khoản.');
+        account.role = nextRole;
+        return Response.json(account);
+      }
       const index = accounts.pending.findIndex(({ id }) => id === match[1]);
       const entry = accounts.pending[index];
       if (!entry) return fail(409, 'DEMO_REVIEW', 'Yêu cầu đã được xử lý.');
-      const { status } =
-        readBody<components['schemas']['AccountDecisionDto']>(init);
       accounts.pending.splice(index, 1);
       if (status === 'active') {
         const { id, displayName, username } = entry;
@@ -145,6 +158,7 @@ export const staffPreviewFetch: typeof fetch = async (input, init) => {
           displayName,
           username,
           role: 'employee',
+          status: 'active',
           active: true,
         });
       }
