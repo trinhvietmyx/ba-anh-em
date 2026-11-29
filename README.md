@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/design/banner/ba-anh-em.webp" alt="Nhà hàng món Việt Ba Anh Em — đặt bàn, chọn món trước và vận hành nhà hàng" width="1200">
+</p>
+
 <h1 align="center">Nhà hàng Ba Anh Em</h1>
 <p align="center">Đặt bàn, chọn món trước và vận hành nhà hàng món Việt.</p>
 
@@ -9,8 +13,6 @@
   <a href="#cai-dat">Chạy trên máy</a>
 </p>
 
-<p align="center"><a href="https://ba-anh-em-hutech-demo.vercel.app/"><img src="docs/design/screenshots/vercel/trang-chu.jpg" alt="Trang chủ Nhà hàng Ba Anh Em trên Vercel" width="1000"></a></p>
-
 <p align="center">React · Vite · FastAPI · PostgreSQL · Groq · VietQR</p>
 
 <a name="giao-dien"></a>
@@ -19,6 +21,8 @@
 ## Giao diện trên Vercel
 
 Ảnh chụp bản Vercel ngày **30/11/2026**. Các luồng phát sinh dữ liệu dùng ví dụ minh họa. Bấm vào từng ảnh để xem bản đầy đủ.
+
+<p align="center"><a href="docs/design/screenshots/vercel/trang-chu.jpg"><img src="docs/design/screenshots/vercel/trang-chu.jpg" alt="Trang chủ Nhà hàng Ba Anh Em trên Vercel" width="1000"></a></p>
 
 ### Khách hàng
 
