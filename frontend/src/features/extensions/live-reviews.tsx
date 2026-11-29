@@ -15,6 +15,7 @@ import {
   BookingReadFeedback,
   normalizeBookingReference,
 } from '../booking/booking-ui';
+import './live-reviews.css';
 
 export const reviewLabels = {
   pending: 'Chờ kiểm duyệt',
@@ -155,7 +156,7 @@ export function LiveReviews() {
     <BookingFrame title="Đánh giá nhà hàng" compact>
       <Panel className="stack">
         <h2>Chia sẻ trải nghiệm</h2>
-        <form className="row" onSubmit={lookup}>
+        <form className="review-lookup" onSubmit={lookup}>
           <label className="field">
             <span>Mã đặt bàn</span>
             <input
@@ -168,14 +169,16 @@ export function LiveReviews() {
               required
             />
           </label>
-          <button className="button secondary">Xem lượt đặt</button>
+          <button className="button secondary" type="submit">
+            Xem lượt đặt
+          </button>
         </form>
         {raw && !code && (
           <Notice tone="danger">Mã đặt bàn không hợp lệ.</Notice>
         )}
         {code && <GuestReviewEditor key={code} code={code} />}
       </Panel>
-      <Panel className="stack">
+      <Panel className="stack review-feed">
         <h2>Đánh giá từ khách đã dùng bữa</h2>
         {feed.isPending || feed.isError ? (
           <BookingReadFeedback
