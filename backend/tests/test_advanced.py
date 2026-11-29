@@ -182,8 +182,20 @@ def test_groq_executes_catalog_tool_then_uses_its_result(client, monkeypatch):
     assert [dish["id"] for dish in result.json()["dishes"]] == ["ga-nuong-la-chanh"]
 
 
-@pytest.mark.parametrize("question", ["món gì rẻ nhất", "món rẻ nhất", "mon nao re nhat?"])
-def test_chat_returns_lowest_price_across_the_available_menu(client, monkeypatch, question):
+@pytest.mark.parametrize(
+    ("question", "price", "dish_ids"),
+    [
+        ("món gì rẻ nhất", 19000, {"bun-tuoi", "com-trang"}),
+        ("món rẻ nhất", 19000, {"bun-tuoi", "com-trang"}),
+        ("mon nao re nhat?", 19000, {"bun-tuoi", "com-trang"}),
+        ("món đắt nhất", 389000, {"lau-bo-sa-te", "lau-rieu-cua-bap-bo"}),
+        ("món nào mắc nhất?", 389000, {"lau-bo-sa-te", "lau-rieu-cua-bap-bo"}),
+        ("mon co gia cao nhat trong thuc don?", 389000, {"lau-bo-sa-te", "lau-rieu-cua-bap-bo"}),
+    ],
+)
+def test_chat_finds_price_extremes_across_the_available_menu(
+    client, monkeypatch, question, price, dish_ids
+):
     from app.services import chat
 
     def provider(messages, tools):
@@ -209,9 +221,9 @@ def test_chat_returns_lowest_price_across_the_available_menu(client, monkeypatch
 
     assert response.status_code == 201, response.text
     result = response.json()
-    assert {dish["id"] for dish in result["dishes"]} == {"bun-tuoi", "com-trang"}
-    assert {dish["price"] for dish in result["dishes"]} == {19000}
-    assert "19.000" in result["text"]
+    assert {dish["id"] for dish in result["dishes"]} == dish_ids
+    assert {dish["price"] for dish in result["dishes"]} == {price}
+    assert f"{price:,}".replace(",", ".") in result["text"]
 
 
 def test_chat_plans_for_a_group_then_understands_budget_and_previous_dishes(client, monkeypatch):
@@ -252,17 +264,19 @@ def test_chat_plans_for_a_group_then_understands_budget_and_previous_dishes(clie
     assert 0 < sum(dish["price"] for dish in second["dishes"]) <= 500000
     assert all(dish["available"] for dish in second["dishes"])
 
-    followed = client.post(
-        url,
-        headers=headers,
-        json={"message": "Món nào trong số đó rẻ nhất?", "menuContext": second["menuContext"]},
-    )
-    assert followed.status_code == 201, followed.text
     prior = {dish["id"]: dish["price"] for dish in second["dishes"]}
-    cheapest = min(prior.values())
-    assert {dish["id"] for dish in followed.json()["dishes"]} == {
-        dish_id for dish_id, price in prior.items() if price == cheapest
-    }
+    for question, select_price in [
+        ("Món nào trong số đó rẻ nhất?", min),
+        ("Món nào trong số đó đắt nhất?", max),
+    ]:
+        followed = client.post(
+            url, headers=headers, json={"message": question, "menuContext": second["menuContext"]}
+        )
+        assert followed.status_code == 201, followed.text
+        expected_price = select_price(prior.values())
+        assert {dish["id"] for dish in followed.json()["dishes"]} == {
+            dish_id for dish_id, price in prior.items() if price == expected_price
+        }
 
 
 def test_groq_booking_tool_prepares_only_and_confirmation_checks_owner(

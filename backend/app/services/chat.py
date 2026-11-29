@@ -3,6 +3,7 @@ import os
 import re
 from datetime import UTC, datetime, timedelta
 from time import monotonic
+from typing import Literal
 
 import httpx
 from fastapi import HTTPException
@@ -36,12 +37,17 @@ from app.services.chat_tools import (
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.IGNORECASE)
+PriceOrder = Literal["lowest", "highest"]
+LOWEST_PRICE = re.compile(r"\b(?:re(?: tien)?|gia thap) nhat\b")
+HIGHEST_PRICE = re.compile(r"\b(?:(?:dat|mac)(?: tien)?|gia cao) nhat\b")
 MENU_PRICE_WORDS = {
     "a",
     "an",
     "biet",
+    "cao",
     "cho",
     "co",
+    "dat",
     "day",
     "don",
     "gi",
@@ -49,6 +55,8 @@ MENU_PRICE_WORDS = {
     "hang",
     "hoi",
     "la",
+    "loai",
+    "mac",
     "minh",
     "mon",
     "nao",
@@ -56,9 +64,11 @@ MENU_PRICE_WORDS = {
     "nhat",
     "o",
     "re",
+    "tai",
     "thap",
     "the",
     "thuc",
+    "tien",
     "toi",
     "trong",
     "vay",
@@ -167,10 +177,12 @@ def safe_context(body: ChatRequest, items: dict[str, dict]) -> dict | None:
     }
 
 
-def asks_lowest_menu_price(message: str) -> bool:
-    terms = words(message)
-    asks_lowest = {"re", "nhat"} <= terms or {"gia", "thap", "nhat"} <= terms
-    return asks_lowest and terms <= MENU_PRICE_WORDS
+def menu_price_order(question: str, *, previous: bool) -> PriceOrder | None:
+    lowest = bool(LOWEST_PRICE.search(question))
+    highest = bool(HIGHEST_PRICE.search(question))
+    if lowest == highest or (not previous and not words(question) <= MENU_PRICE_WORDS):
+        return None
+    return "highest" if highest else "lowest"
 
 
 def menu_facts(items: dict[str, dict]) -> list[dict]:
@@ -180,14 +192,18 @@ def menu_facts(items: dict[str, dict]) -> list[dict]:
     ]
 
 
-def price_reply(items: dict[str, dict], context: dict, *, previous: bool) -> dict:
+def price_reply(
+    items: dict[str, dict], context: dict, order: PriceOrder, *, previous: bool
+) -> dict:
     if not items:
         return {"text": "Chưa có món phù hợp đang nhận đặt trước.", "menuContext": context}
-    price = min(item["price"] for item in items.values())
+    select_price = max if order == "highest" else min
+    price = select_price(item["price"] for item in items.values())
     dish_ids = [dish_id for dish_id, item in items.items() if item["price"] == price][:5]
     source = "trong các món vừa gợi ý" if previous else "của món đang nhận đặt trước"
+    adjective = "cao" if order == "highest" else "thấp"
     return {
-        "text": f"Giá thấp nhất {source} là {format_price(price)}.",
+        "text": f"Giá {adjective} nhất {source} là {format_price(price)}.",
         "dishes": [items[dish_id] for dish_id in dish_ids],
         "menuContext": {**context, "dishIds": dish_ids},
     }
@@ -275,10 +291,11 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
             "text": f"Tổng giá các món vừa gợi ý là {format_price(total)} cho mỗi món một phần.",
             "menuContext": context,
         }
-    if references_prior and re.search(r"\b(re nhat|gia thap nhat)\b", question):
-        return "menu", price_reply(prior, context or {}, previous=True)
-    if asks_lowest_menu_price(body.message):
-        return "menu", price_reply(items, context or {}, previous=False)
+    order = menu_price_order(question, previous=references_prior)
+    if order is not None:
+        return "menu", price_reply(
+            prior if references_prior else items, context or {}, order, previous=references_prior
+        )
     preferences = meal_preferences(body.message, context or {})
     if preferences is not None:
         return "menu", meal_reply(items, preferences)
