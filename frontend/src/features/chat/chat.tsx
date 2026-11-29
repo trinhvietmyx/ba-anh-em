@@ -78,6 +78,18 @@ const welcome: Message = {
 const suggests = 'Gợi ý món cho 4 người';
 const asksBooking = 'Đặt bàn';
 const maxGuests = 10;
+const spokenNumbers = [
+  'mot',
+  'hai',
+  'ba',
+  'bon',
+  'nam',
+  'sau',
+  'bay',
+  'tam',
+  'chin',
+  'muoi',
+];
 let pendingChatBooking: { id: string; api: boolean } | null = null;
 type ChatAttempt = { key: string; payload: NewBooking; csrfToken: string };
 type ChatSlots = { time: string; available: boolean }[];
@@ -132,8 +144,10 @@ function readDate(value: string, today: string) {
     return `${parts[3] ?? today.slice(0, 4)}-${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
   }
 
-  if (/\b(ngay mai|toi mai|trua mai|chieu mai|sang mai)\b/.test(value))
+  if (/^mai\b|\b(ngay mai|toi mai|trua mai|chieu mai|sang mai)\b/.test(value))
     return dateAfter(today, 1);
+  if (/\b(ngay kia|toi kia|trua kia|chieu kia|sang kia)\b/.test(value))
+    return dateAfter(today, 2);
   if (/\b(hom nay|toi nay|trua nay|chieu nay|sang nay)\b/.test(value))
     return today;
   return undefined;
@@ -545,19 +559,46 @@ export function ChatWidget() {
   }
 
   async function answer(message: string) {
-    const query = normalize(message.trim());
+    const query = normalize(message.trim()).replace(
+      /\b(mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)\s+(?=(gio|nguoi|khach)\b)/g,
+      (_, number: string) =>
+        `${number === 'tu' ? 4 : spokenNumbers.indexOf(number) + 1} `,
+    );
     const date = readDate(query, today);
     const time = readTime(query);
+    const askingForAnotherTime =
+      !time && /\b(gio|som hon|muon hon|toi hon)\b/.test(query);
     const guestRange =
       bookingUsesApi &&
       /\b\d{1,2}\s*(?:den|toi|[-–—])\s*\d{1,2}\s*(?:nguoi|khach)\b/.test(query);
-    const guests = guestRange
+    const namedGuests = guestRange
       ? undefined
       : readGuests(query, stage === 'guests');
+    const menuQuestion =
+      /\b(mon|thuc don|goi y|an gi|nen an|combo|hai san|ngan sach|gia bao nhieu|bao nhieu tien|trong so do)\b/.test(
+        query,
+      ) ||
+      (bookingUsesApi &&
+        /\b(ban chay|best[\s-]*(?:sellers?|sales?|selling)|dang hot|hot nhat)\b/.test(
+          query,
+        ));
     const reservation =
-      /\b(dat ban|dat cho|giu ban|con ban|khung gio)\b/.test(query) ||
-      Boolean(date && (guests || guestRange));
+      /\b(dat (?:mot )?ban|dat cho|giu ban|(?:con|co|xem) ban|khung gio)\b/.test(
+        query,
+      ) ||
+      (!menuQuestion && Boolean(date && (namedGuests || guestRange)));
     const hasActiveDraft = !['welcome', 'done', 'recover'].includes(stage);
+    const party = menuContext?.party;
+    const referredGuests =
+      reservation &&
+      !hasActiveDraft &&
+      !guestRange &&
+      party &&
+      party.min === party.max &&
+      /\b(vay|nhom (minh|nay|do)|tui minh|bon minh)\b/.test(query)
+        ? party.min
+        : undefined;
+    const guests = namedGuests ?? referredGuests;
 
     if (offline) {
       if (reservation || hasActiveDraft)
@@ -575,17 +616,7 @@ export function ChatWidget() {
 
     setFailedPrompt('');
 
-    if (
-      hasFoodRestriction(query) ||
-      ((/\b(mon|thuc don|goi y|hai san|gia bao nhieu|bao nhieu tien)\b/.test(
-        query,
-      ) ||
-        (bookingUsesApi &&
-          /\b(ban chay|best[\s-]*(?:sellers?|sales?|selling)|dang hot|hot nhat)\b/.test(
-            query,
-          ))) &&
-        !reservation)
-    ) {
+    if (hasFoodRestriction(query) || (menuQuestion && !reservation)) {
       await suggestDishes(query, message);
       if (!reservation) return;
     }
@@ -600,7 +631,16 @@ export function ChatWidget() {
       return;
     }
 
-    if (!reservation && !hasActiveDraft) {
+    const hasBookingDetails =
+      date ||
+      time !== undefined ||
+      guests !== undefined ||
+      guestRange ||
+      askingForAnotherTime;
+    if (
+      !reservation &&
+      (!hasActiveDraft || (bookingUsesApi && !hasBookingDetails))
+    ) {
       if (bookingUsesApi) {
         await suggestDishes(query, message);
         return;
@@ -611,8 +651,6 @@ export function ChatWidget() {
       return;
     }
 
-    const askingForAnotherTime =
-      !time && /\b(gio|som hon|muon hon|toi hon)\b/.test(query);
     if (guestRange) {
       const next = updateDraft(date, 0, time);
       setDraft(next);

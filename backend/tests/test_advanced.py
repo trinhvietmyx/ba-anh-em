@@ -214,6 +214,57 @@ def test_chat_returns_lowest_price_across_the_available_menu(client, monkeypatch
     assert "19.000" in result["text"]
 
 
+def test_chat_plans_for_a_group_then_understands_budget_and_previous_dishes(client, monkeypatch):
+    from app.services import chat
+
+    def provider(messages, tools, **kwargs):
+        return {
+            "tool_calls": [
+                {
+                    "id": "call_menu",
+                    "type": "function",
+                    "function": {
+                        "name": "search_menu",
+                        "arguments": '{"query":"cho 4 người"}',
+                    },
+                }
+            ]
+        }
+
+    monkeypatch.setattr(chat, "groq_message", provider)
+    headers = guest_headers(client)
+    url = f"{PREFIX}/chat/messages"
+    initial = client.post(url, headers=headers, json={"message": "Gợi ý món cho 4 người"})
+    assert initial.status_code == 201, initial.text
+    first = initial.json()
+    assert len({dish["category"] for dish in first["dishes"]}) >= 3
+    assert first["menuContext"]["party"] == {"min": 4, "max": 4}
+
+    adjusted = client.post(
+        url,
+        headers=headers,
+        json={"message": "ngân sách 500k thôi", "menuContext": first["menuContext"]},
+    )
+    assert adjusted.status_code == 201, adjusted.text
+    second = adjusted.json()
+    assert second["menuContext"]["party"] == {"min": 4, "max": 4}
+    assert second["menuContext"]["maxPrice"] == 500000
+    assert 0 < sum(dish["price"] for dish in second["dishes"]) <= 500000
+    assert all(dish["available"] for dish in second["dishes"])
+
+    followed = client.post(
+        url,
+        headers=headers,
+        json={"message": "Món nào trong số đó rẻ nhất?", "menuContext": second["menuContext"]},
+    )
+    assert followed.status_code == 201, followed.text
+    prior = {dish["id"]: dish["price"] for dish in second["dishes"]}
+    cheapest = min(prior.values())
+    assert {dish["id"] for dish in followed.json()["dishes"]} == {
+        dish_id for dish_id, price in prior.items() if price == cheapest
+    }
+
+
 def test_groq_booking_tool_prepares_only_and_confirmation_checks_owner(
     client, database_url, monkeypatch
 ):
