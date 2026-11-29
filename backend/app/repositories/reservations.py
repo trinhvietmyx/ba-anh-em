@@ -105,6 +105,29 @@ def find_reservation(conn: Db, identifier: UUID, *, lock: bool = False) -> Row |
     return conn.execute(query, (identifier,)).fetchone()
 
 
+def list_customer_reservations(
+    conn: Db, user_id: UUID, session_id: UUID, cursor: str | None, limit: int
+) -> list[Row]:
+    return conn.execute(
+        """
+        WITH accessible AS (
+            SELECT r.* FROM reservations r
+            WHERE r.user_id = %(user_id)s OR EXISTS (
+                SELECT 1 FROM reservation_grants g
+                WHERE g.reservation_id = r.id AND g.session_id = %(session_id)s
+                  AND g.expires_at > clock_timestamp()
+            )
+        )
+        SELECT * FROM accessible
+        WHERE %(cursor)s::text IS NULL OR (starts_at, id) < (
+            SELECT starts_at, id FROM accessible WHERE code = %(cursor)s
+        )
+        ORDER BY starts_at DESC, id DESC LIMIT %(limit)s
+        """,
+        {"user_id": user_id, "session_id": session_id, "cursor": cursor, "limit": limit},
+    ).fetchall()
+
+
 def lock_chat_draft(conn: Db, identifier: UUID, session_id: UUID) -> Row | None:
     return conn.execute(
         """
@@ -557,7 +580,10 @@ def floor_tables(conn: Db, start: datetime, end: datetime, area: str | None) -> 
 def overlapping_reservations(conn: Db, start: datetime, end: datetime) -> list[Row]:
     return conn.execute(
         """
-        SELECT * FROM reservations
+        SELECT r.*, EXISTS (
+            SELECT 1 FROM event_requests e WHERE e.reservation_id = r.id
+        ) AS allows_multiple_tables
+        FROM reservations r
         WHERE starts_at < %s AND ends_at > %s
           AND status IN ('pending', 'confirmed', 'arrived')
           AND (status <> 'pending' OR hold_until > clock_timestamp())

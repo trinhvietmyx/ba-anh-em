@@ -3,7 +3,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app.api.dependencies import Database, guest_session, guest_write, staff_session, staff_write
+from app.api.dependencies import (
+    Database,
+    customer_session,
+    customer_write,
+    guest_session,
+    guest_write,
+    staff_session,
+    staff_write,
+)
 from app.core.errors import fail
 from app.schemas.auth import (
     AccountInput,
@@ -20,8 +28,8 @@ from app.schemas.auth import (
 from app.services import auth
 
 router = APIRouter(tags=["Tài khoản và phiên"])
-Guest = Annotated[dict, Depends(guest_session)]
-GuestWrite = Annotated[dict, Depends(guest_write)]
+Customer = Annotated[dict, Depends(customer_session)]
+CustomerWrite = Annotated[dict, Depends(customer_write)]
 Staff = Annotated[dict, Depends(staff_session)]
 StaffWrite = Annotated[dict, Depends(staff_write)]
 
@@ -128,17 +136,18 @@ def open_customer_session(
 
 
 @router.get("/customer/sessions/current", response_model=LoginResult)
-def read_customer_session(session: Guest) -> dict:
-    if session["kind"] != "customer":
-        fail(401, "CUSTOMER_SESSION_REQUIRED", "Bạn cần đăng nhập để tiếp tục.")
+def read_customer_session(session: Customer) -> dict:
     return auth.session_info(session) | {"location": "/", "user": auth.account_view(session)}
 
 
 @router.delete("/customer/sessions/current", status_code=204)
-def end_customer_session(response: Response, session: GuestWrite, conn: Database) -> None:
-    if session["kind"] != "customer":
-        fail(401, "CUSTOMER_SESSION_REQUIRED", "Bạn cần đăng nhập để tiếp tục.")
+def end_customer_session(response: Response, session: CustomerWrite, conn: Database) -> None:
     auth.close_session(conn, response, session, staff=False)
+
+
+@router.patch("/customer/passwords", status_code=204)
+def change_customer_password(body: PasswordChange, session: CustomerWrite, conn: Database) -> None:
+    auth.change_password(conn, session, body.currentPassword, body.newPassword)
 
 
 @router.patch("/accounts/me/passwords")

@@ -46,7 +46,7 @@ class ReplacePreorder(ApiModel):
 
 class AssignTables(ApiModel):
     expected_version: int = Field(ge=1)
-    table_codes: list[str] = Field(min_length=1, max_length=20)
+    table_codes: list[str] = Field(min_length=1, max_length=100)
 
 
 class UpdateService(ApiModel):
@@ -166,13 +166,17 @@ class FloorTable(ApiModel):
     position_y: int | None = None
 
 
+class FloorReservation(ReservationSummary):
+    allows_multiple_tables: bool
+
+
 class Floorplan(ApiModel):
     date: date
     time: str
     time_zone: str
     areas: list[Area]
     tables: list[FloorTable]
-    reservations: list[ReservationSummary]
+    reservations: list[FloorReservation]
 
 
 class KitchenDelta(ApiModel):

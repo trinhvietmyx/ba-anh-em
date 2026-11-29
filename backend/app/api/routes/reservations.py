@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from app.api.dependencies import (
     Database,
+    customer_session,
     guest_session,
     guest_write,
     require_permission,
@@ -45,6 +46,7 @@ from app.services import reservations as service
 
 router = APIRouter(tags=["Đặt bàn và vận hành"])
 Guest = Annotated[Row, Depends(guest_session)]
+Customer = Annotated[Row, Depends(customer_session)]
 GuestWrite = Annotated[Row, Depends(guest_write)]
 Staff = Annotated[Row, Depends(staff_session)]
 StaffWrite = Annotated[Row, Depends(staff_write)]
@@ -78,6 +80,16 @@ def create_reservation(
 @router.get("/guest/reservation-attempts", response_model=GuestReservation)
 def reservation_attempt(conn: Database, session: Guest, request_key: RequestKey) -> Row:
     return service.booking_attempt(conn, session["id"], request_key)
+
+
+@router.get("/customer/reservations", response_model=ReservationPage)
+def customer_history(
+    conn: Database,
+    session: Customer,
+    cursor: Annotated[str | None, Query(min_length=1, max_length=32)] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> Row:
+    return service.customer_history(conn, session, cursor, limit)
 
 
 @router.get("/reservations/{code}", response_model=GuestReservation)

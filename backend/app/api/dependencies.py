@@ -8,7 +8,15 @@ from app.core.errors import fail
 from app.db.connection import get_db
 from app.services.auth import check_origin, read_session, require_permission
 
-__all__ = ["guest_session", "guest_write", "require_permission", "staff_session", "staff_write"]
+__all__ = [
+    "customer_session",
+    "customer_write",
+    "guest_session",
+    "guest_write",
+    "require_permission",
+    "staff_session",
+    "staff_write",
+]
 
 Database = Annotated[Connection, Depends(get_db, scope="function")]
 
@@ -35,6 +43,17 @@ def _check_csrf(request: Request, session: dict) -> None:
 
 
 def guest_write(request: Request, session: Annotated[dict, Depends(guest_session)]) -> dict:
+    _check_csrf(request, session)
+    return session
+
+
+def customer_session(session: Annotated[dict, Depends(guest_session)]) -> dict:
+    if session["kind"] != "customer":
+        fail(401, "CUSTOMER_SESSION_REQUIRED", "Bạn cần đăng nhập để tiếp tục.")
+    return session
+
+
+def customer_write(request: Request, session: Annotated[dict, Depends(customer_session)]) -> dict:
     _check_csrf(request, session)
     return session
 

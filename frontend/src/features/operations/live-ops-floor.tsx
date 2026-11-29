@@ -8,7 +8,7 @@ import {
   opsBookingKey,
   type AllocationInput,
   type OpsFloorplan,
-  type OpsSummary,
+  type OpsFloorReservation,
 } from '../../api/operations-api';
 import { OPS_PATHS } from '../../shared/access';
 import { displayDate, todayAtVenue } from '../../shared/model';
@@ -170,7 +170,7 @@ function FloorBoard({
   staff,
 }: {
   data: OpsFloorplan;
-  booking?: OpsSummary;
+  booking?: OpsFloorReservation;
   target: string;
   refreshFailed: boolean;
   area: string;
@@ -178,9 +178,10 @@ function FloorBoard({
   onView: (view: 'map' | 'list') => void;
   staff: StaffSession;
 }) {
-  const [draft, setDraft] = useState<{ code: string; version: number } | null>(
-    null,
-  );
+  const [draft, setDraft] = useState<{
+    codes: string[];
+    version: number;
+  } | null>(null);
   const [inspected, setInspected] = useState('');
   const [saved, setSaved] = useState('');
   const write = useOpsWrite((input: AllocationInput, key) =>
@@ -189,7 +190,14 @@ function FloorBoard({
   const mayAllocate = staff.permissions.includes('floorplan.allocate');
   const available = data.areas.filter(({ code }) => !area || code === area);
   const inspectedTable = data.tables.find(({ code }) => code === inspected);
-  const selectedCode = draft?.code ?? booking?.tables[0]?.code;
+  const assignedCodes = booking?.tables.map(({ code }) => code) ?? [];
+  const selectedCodes = draft?.codes ?? assignedCodes;
+  const selectedSeats = data.tables.reduce(
+    (total, table) =>
+      selectedCodes.includes(table.code) ? total + table.seats : total,
+    0,
+  );
+  const insufficient = Boolean(booking && selectedSeats < booking.guests);
   const stale = draft && draft.version !== booking?.version && !write.uncertain;
   const reservationCodes = new Map(
     data.reservations.map(({ id, code }) => [id, code ?? id]),
@@ -202,35 +210,43 @@ function FloorBoard({
     const table = data.tables.find((entry) => entry.code === code);
     if (
       !table ||
-      table.seats < booking.guests ||
+      (!booking.allowsMultipleTables && table.seats < booking.guests) ||
       (table.reservationId && table.reservationId !== booking.id)
     )
       return;
     setSaved('');
     write.resetError();
-    setDraft(
-      booking.tables[0]?.code === code
-        ? null
-        : { code, version: booking.version },
-    );
+    const current = stale ? assignedCodes : selectedCodes;
+    let codes = [code];
+    if (booking.allowsMultipleTables) {
+      codes = current.includes(code)
+        ? current.filter((selected) => selected !== code)
+        : [...current, code];
+      if (codes.length > 100) return;
+    }
+    const unchanged =
+      codes.length === assignedCodes.length &&
+      codes.every((selected) => assignedCodes.includes(selected));
+    setDraft(unchanged ? null : { codes, version: booking.version });
   }
   async function save() {
     if (
       !target ||
       !draft ||
       stale ||
-      ((!booking || refreshFailed) && !write.uncertain)
+      ((!booking || refreshFailed || insufficient) && !write.uncertain)
     )
       return;
     const result = await write.run({
-      tableCodes: [draft.code],
+      tableCodes: draft.codes,
       expectedVersion: draft.version,
     });
     if (result) {
       setDraft(null);
       setSaved(
-        result.tables.some(({ code }) => code === draft.code)
-          ? `Đã lưu ${draft.code} cho ${result.code ?? result.id}.`
+        result.tables.length === draft.codes.length &&
+          result.tables.every(({ code }) => draft.codes.includes(code))
+          ? `Đã lưu ${tableReference(result)} cho ${result.code ?? result.id}.`
           : `Đã kiểm tra lần lưu. Bố trí hiện tại của lượt là ${tableReference(result)}.`,
       );
     }
@@ -297,7 +313,7 @@ function FloorBoard({
                       data-tone={state.tone}
                       aria-pressed={
                         mayAllocate && booking
-                          ? selectedCode === table.code
+                          ? selectedCodes.includes(table.code)
                           : inspected === table.code
                       }
                       onClick={() => select(table.code)}
@@ -342,13 +358,21 @@ function FloorBoard({
                       {booking.code ?? booking.id}
                     </Link>
                   ) : (
-                    booking.code ?? booking.id
+                    (booking.code ?? booking.id)
                   ),
                 ],
                 ['Số khách', `${booking.guests} khách`],
                 ['Đặt chỗ', <Status kind="booking" value={booking.status} />],
                 ['Bàn đã phân', tableReference(booking)],
-                ['Bàn đang chọn', selectedCode ?? 'Chưa chọn bàn'],
+                ['Bàn đang chọn', selectedCodes.join(', ') || 'Chưa chọn bàn'],
+                ...(booking.allowsMultipleTables
+                  ? [
+                      [
+                        'Sức chứa phương án',
+                        `${selectedSeats} chỗ / ${booking.guests} khách`,
+                        ] as [string, string],
+                    ]
+                  : []),
               ]}
             />
             {stale && (
@@ -356,8 +380,14 @@ function FloorBoard({
                 Lượt đặt đã thay đổi. Chọn lại bàn trước khi lưu.
               </Notice>
             )}
+            {draft && insufficient && (
+              <Notice tone="warning">
+                Chọn thêm bàn để đủ chỗ cho lượt này.
+              </Notice>
+            )}
             {inspectedTable &&
-              (inspectedTable.seats < booking.guests ||
+              ((!booking.allowsMultipleTables &&
+                inspectedTable.seats < booking.guests) ||
                 (inspectedTable.reservationId &&
                   inspectedTable.reservationId !== booking.id)) && (
                 <p className="ops-muted">
@@ -387,7 +417,7 @@ function FloorBoard({
                     !draft ||
                     write.busy ||
                     Boolean(stale) ||
-                    (refreshFailed && !write.uncertain)
+                    ((refreshFailed || insufficient) && !write.uncertain)
                   }
                   onClick={() => void save()}
                 >

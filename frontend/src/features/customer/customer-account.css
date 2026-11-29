@@ -1,0 +1,49 @@
+.customer-access {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.customer-account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.customer-account h2,
+.customer-reservations h3,
+.customer-muted {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.customer-muted {
+  color: var(--muted);
+}
+
+.customer-reservations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.customer-reservations li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--divider);
+}
+
+.customer-reservations li .stack {
+  justify-items: start;
+  gap: 0.45rem;
+}
+
+@media (max-width: 760px) {
+  .customer-account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
