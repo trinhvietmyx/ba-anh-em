@@ -12,6 +12,15 @@ from pydantic import ValidationError
 from app.core.errors import fail
 from app.schemas.chat import ChatDraft, ChatRequest, MenuSuggestion
 from app.services import catalog, reservations
+from app.services.chat_menu import (
+    PREFERENCES,
+    PREVIOUS_DISHES,
+    TOTAL_REQUEST,
+    format_price,
+    meal_preferences,
+    meal_reply,
+    read_budget,
+)
 from app.services.chat_tools import (
     BOOKING_TOOLS,
     MENU_TOOL,
@@ -20,6 +29,7 @@ from app.services.chat_tools import (
     SearchMenu,
     ToolCall,
     menu_matches,
+    normalize_text,
     words,
 )
 
@@ -57,7 +67,12 @@ INSTRUCTIONS = (
     "Bạn là trợ lý tiếng Việt của Nhà hàng Ba Anh Em. "
     "Hãy dùng search_menu để tìm món, check_availability để xem giờ còn bàn, "
     "hoặc prepare_booking để chuẩn bị nháp khi khách muốn đặt và đã đủ ngày, giờ, số khách. "
-    "Chỉ gọi một công cụ. Chỉ dùng dữ liệu từ công cụ. "
+    "Chỉ gọi một công cụ mỗi lượt. Dùng previousSuggestion để hiểu câu hỏi tiếp theo. "
+    "Với câu hỏi về món đã gợi ý, dùng dữ liệu món trong previousSuggestion. "
+    "Khi tìm món mới, query chỉ chứa tên món, nguyên liệu hoặc loại món. "
+    "Để query trống khi khách chỉ hỏi gợi ý chung. "
+    "Chỉ dùng giá và thông tin thực đơn đã cung cấp. "
+    "Khi khách chào hoặc thiếu thông tin, trả lời tự nhiên và hỏi một câu làm rõ. "
     "Không yêu cầu thông tin liên hệ, xác nhận đặt bàn, giao dịch hoặc bảo đảm dị ứng. "
     "Nếu thiếu dữ liệu về nguyên liệu, nói rõ và hướng dẫn hỏi nhân viên. "
     "Nếu trả lời bằng văn bản, trả JSON với text là câu trả lời ngắn và dishIds "
@@ -143,9 +158,12 @@ def safe_context(body: ChatRequest, items: dict[str, dict]) -> dict | None:
     if not body.menuContext:
         return None
     return {
-        "dishIds": [dish_id for dish_id in body.menuContext.dishIds if dish_id in items],
+        "dishIds": list(
+            dict.fromkeys(dish_id for dish_id in body.menuContext.dishIds if dish_id in items)
+        ),
         "maxPrice": body.menuContext.maxPrice,
         "party": body.menuContext.party.model_dump() if body.menuContext.party else None,
+        "terms": sorted(set(body.menuContext.terms) & PREFERENCES),
     }
 
 
@@ -153,6 +171,26 @@ def asks_lowest_menu_price(message: str) -> bool:
     terms = words(message)
     asks_lowest = {"re", "nhat"} <= terms or {"gia", "thap", "nhat"} <= terms
     return asks_lowest and terms <= MENU_PRICE_WORDS
+
+
+def menu_facts(items: dict[str, dict]) -> list[dict]:
+    return [
+        {key: item[key] for key in ("id", "name", "category", "price", "description")}
+        for item in items.values()
+    ]
+
+
+def price_reply(items: dict[str, dict], context: dict, *, previous: bool) -> dict:
+    if not items:
+        return {"text": "Chưa có món phù hợp đang nhận đặt trước.", "menuContext": context}
+    price = min(item["price"] for item in items.values())
+    dish_ids = [dish_id for dish_id, item in items.items() if item["price"] == price][:5]
+    source = "trong các món vừa gợi ý" if previous else "của món đang nhận đặt trước"
+    return {
+        "text": f"Giá thấp nhất {source} là {format_price(price)}.",
+        "dishes": [items[dish_id] for dish_id in dish_ids],
+        "menuContext": {**context, "dishIds": dish_ids},
+    }
 
 
 def reservation_reply(connection: Connection, session: dict, draft: ChatDraft) -> dict:
@@ -222,25 +260,38 @@ def draft_response(connection: Connection, session: dict, body: ChatRequest) -> 
 
 
 def menu_response(connection: Connection, session: dict, body: ChatRequest) -> tuple[str, dict]:
-    max_price = body.menuContext.maxPrice if body.menuContext else None
     items = {
-        item["id"]: item
-        for item in catalog.menu_items(connection, "", "")
-        if item["available"] and (max_price is None or item["price"] <= max_price)
+        item["id"]: item for item in catalog.menu_items(connection, "", "") if item["available"]
     }
     context = safe_context(body, items)
-    if asks_lowest_menu_price(body.message):
-        if not items:
-            return "menu", {"text": "Chưa có món phù hợp đang nhận đặt trước."}
-        price = min(item["price"] for item in items.values())
-        dish_ids = [dish_id for dish_id, item in items.items() if item["price"] == price][:5]
-        formatted_price = f"{price:,}".replace(",", ".")
+    prior = {dish_id: items[dish_id] for dish_id in (context or {}).get("dishIds", [])}
+    question = normalize_text(body.message)
+    references_prior = bool(PREVIOUS_DISHES.search(question))
+    if references_prior and not prior:
+        return "menu", {"text": "Bạn đang hỏi về món nào? Cho mình xin tên món để kiểm tra."}
+    if prior and TOTAL_REQUEST.search(question):
+        total = sum(item["price"] for item in prior.values())
         return "menu", {
-            "text": f"Giá thấp nhất của món đang nhận đặt trước là {formatted_price} ₫.",
-            "dishes": [items[dish_id] for dish_id in dish_ids],
-            "menuContext": {"terms": [], **(context or {}), "dishIds": dish_ids},
+            "text": f"Tổng giá các món vừa gợi ý là {format_price(total)} cho mỗi món một phần.",
+            "menuContext": context,
         }
-    messages = model_messages(body, context)
+    if references_prior and re.search(r"\b(re nhat|gia thap nhat)\b", question):
+        return "menu", price_reply(prior, context or {}, previous=True)
+    if asks_lowest_menu_price(body.message):
+        return "menu", price_reply(items, context or {}, previous=False)
+    preferences = meal_preferences(body.message, context or {})
+    if preferences is not None:
+        return "menu", meal_reply(items, preferences)
+    budget = read_budget(question)
+    if budget is None:
+        budget = (context or {}).get("maxPrice")
+    candidates = prior if references_prior else items
+    items = {
+        dish_id: item
+        for dish_id, item in candidates.items()
+        if budget is None or item["price"] <= budget
+    }
+    messages = model_messages(body, {**context, "dishes": menu_facts(prior)} if context else None)
     tools = [MENU_TOOL, *BOOKING_TOOLS]
     tool_names = []
     try:
@@ -255,35 +306,45 @@ def menu_response(connection: Connection, session: dict, body: ChatRequest) -> t
                     "toolCalls": tool_names,
                 }
             args = SearchMenu.model_validate_json(call.function.arguments)
-            items = menu_matches(items, args)
+            matches = menu_matches(items, args)
+            if not matches and references_prior:
+                matches = menu_matches(items, SearchMenu(max_price=args.max_price))
+            items = matches
             if not items:
                 return "menu", {
-                    "text": "Chưa có món phù hợp đang nhận đặt trước.",
+                    "text": "Mình chưa tìm thấy món phù hợp. Bạn muốn thử nguyên liệu hoặc mức giá khác không?",
+                    "menuContext": context,
                     "toolCalls": tool_names,
                 }
-            menu = [
-                {k: item[k] for k in ("id", "name", "category", "price", "description")}
-                for item in items.values()
-            ]
             messages.extend(
                 [
                     {"role": "assistant", "content": None, "tool_calls": [call.model_dump()]},
                     {
                         "role": "tool",
                         "tool_call_id": call.id,
-                        "content": json.dumps(menu, ensure_ascii=False),
+                        "content": json.dumps(menu_facts(items), ensure_ascii=False),
                     },
                 ]
             )
             message = groq_message(messages, tools, finish=True)
-        reply = MenuSuggestion.model_validate_json(message.get("content"))
+        try:
+            reply = MenuSuggestion.model_validate_json(message.get("content"))
+        except ValidationError:
+            if call is not None:
+                raise
+            message = groq_message(messages, tools, finish=True)
+            reply = MenuSuggestion.model_validate_json(message.get("content"))
     except (ValueError, TypeError, ValidationError):
         fail(503, "CHAT_UNAVAILABLE", "Trợ lý tạm gián đoạn. Bạn vẫn có thể đặt bàn bằng form.")
     dish_ids = list(dict.fromkeys(dish_id for dish_id in reply.dishIds if dish_id in items))[:5]
     return "menu", {
         "text": reply.text,
         "dishes": [items[dish_id] for dish_id in dish_ids],
-        "menuContext": {"terms": [], **(context or {}), "dishIds": dish_ids},
+        "menuContext": {
+            **(context or {}),
+            "maxPrice": budget,
+            "dishIds": dish_ids or list(prior),
+        },
         "toolCalls": tool_names,
     }
 

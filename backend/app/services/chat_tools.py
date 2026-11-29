@@ -51,7 +51,10 @@ def tool(name: ToolName, description: str, arguments: type[BaseModel]) -> dict:
 
 
 MENU_TOOL = tool(
-    "search_menu", "Tìm món đang nhận đặt theo tên, loại món hoặc ngân sách.", SearchMenu
+    "search_menu",
+    "Tìm món đang nhận đặt. query chỉ chứa tên món, nguyên liệu hoặc loại món. "
+    "Để query trống nếu không có từ khóa món. max_price là giá tối đa của một món.",
+    SearchMenu,
 )
 BOOKING_TOOLS = [
     tool(
@@ -67,10 +70,13 @@ BOOKING_TOOLS = [
 ]
 
 
-def words(value: str) -> set[str]:
+def normalize_text(value: str) -> str:
     decomposed = unicodedata.normalize("NFD", value.casefold().replace("đ", "d"))
-    normalized = "".join(char for char in decomposed if not unicodedata.combining(char))
-    return set(re.findall(r"[a-z0-9]+", normalized))
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def words(value: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", normalize_text(value)))
 
 
 def menu_matches(items: dict[str, Row], body: SearchMenu) -> dict[str, Row]:
