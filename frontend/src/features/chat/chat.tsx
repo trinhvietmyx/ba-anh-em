@@ -453,6 +453,22 @@ export function ChatWidget() {
           { message, menuContext },
           csrfToken,
         );
+        if (
+          result.toolCalls?.includes('prepare_booking') &&
+          result.chatContext &&
+          result.draft?.date &&
+          result.draft.time &&
+          result.draft.guests &&
+          stage === 'welcome'
+        ) {
+          advance({
+            ...newDraft,
+            date: result.draft.date,
+            time: result.draft.time,
+            guests: result.draft.guests,
+          });
+          return;
+        }
         if (result.menuContext) setMenuContext(result.menuContext);
         if (!result.dishes.length) {
           reply(result.text);

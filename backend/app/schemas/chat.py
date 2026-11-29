@@ -42,6 +42,9 @@ class ChatReply(BaseModel):
     dishes: list[MenuItem]
     nextField: Literal["date", "time", "guests", "contact"] | None = None
     menuContext: MenuContext | None = None
+    toolCalls: list[Literal["search_menu", "check_availability", "prepare_booking"]] = Field(
+        default_factory=list
+    )
 
 
 class MenuSuggestion(BaseModel):

@@ -1,0 +1,88 @@
+import re
+import unicodedata
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.repositories.reservations import Row
+from app.schemas.reservations import Hours
+
+ToolName = Literal["search_menu", "check_availability", "prepare_booking"]
+
+
+class SearchMenu(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(default="", max_length=100)
+    max_price: int | None = Field(default=None, ge=0, strict=True)
+
+
+class CheckAvailability(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    date: date
+    guests: int = Field(ge=1, le=100, strict=True)
+    time: Hours | None = None
+
+
+class PrepareBooking(CheckAvailability):
+    time: Hours
+
+
+class FunctionCall(BaseModel):
+    name: ToolName
+    arguments: str = Field(max_length=1500)
+
+
+class ToolCall(BaseModel):
+    id: str = Field(min_length=1, max_length=150)
+    type: Literal["function"]
+    function: FunctionCall
+
+
+def tool(name: ToolName, description: str, arguments: type[BaseModel]) -> dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": arguments.model_json_schema(),
+        },
+    }
+
+
+MENU_TOOL = tool(
+    "search_menu", "Tìm món đang nhận đặt theo tên, loại món hoặc ngân sách.", SearchMenu
+)
+BOOKING_TOOLS = [
+    tool(
+        "check_availability",
+        "Xem giờ còn bàn theo ngày và số khách, không giữ bàn.",
+        CheckAvailability,
+    ),
+    tool(
+        "prepare_booking",
+        "Chuẩn bị nháp sau khi đủ ngày, giờ và khách. Không tạo lượt đặt.",
+        PrepareBooking,
+    ),
+]
+
+
+def words(value: str) -> set[str]:
+    decomposed = unicodedata.normalize("NFD", value.casefold().replace("đ", "d"))
+    normalized = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return set(re.findall(r"[a-z0-9]+", normalized))
+
+
+def menu_matches(items: dict[str, Row], body: SearchMenu) -> dict[str, Row]:
+    terms = words(body.query) - {"mon", "an", "goi", "y", "cho", "va", "hoac", "duoi", "tim"}
+    ranked = []
+    for item in items.values():
+        if body.max_price is not None and item["price"] > body.max_price:
+            continue
+        name_match = len(terms & words(item["name"] + " " + item["category"]))
+        detail_match = len(terms & words(item["description"]))
+        score = 3 * name_match + detail_match
+        if score or not terms:
+            ranked.append((score, item))
+    ranked.sort(key=lambda pair: -pair[0])
+    return {item["id"]: item for _, item in ranked[:12]}
