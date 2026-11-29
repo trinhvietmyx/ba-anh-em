@@ -56,10 +56,32 @@ export type AllocationInput =
   Allocate['requestBody']['content']['application/json'];
 export type ServiceEventInput =
   Event['requestBody']['content']['application/json'];
+export interface DiningArea {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+export interface DiningTableInput {
+  code: string;
+  areaId: string;
+  seats: number;
+  isActive: boolean;
+  positionX: number | null;
+  positionY: number | null;
+}
+export interface DiningTable extends DiningTableInput {
+  id: string;
+  version: number;
+}
+interface TableCatalogData {
+  areas: DiningArea[];
+  items: DiningTable[];
+}
 
 const client = createHttpClient();
-export { opsBookingKey } from './staff-cache';
+export { opsBookingKey, tableCatalogKey } from './staff-cache';
 const reservations = '/ops/reservations';
+const diningTables = '/ops/dining-tables';
 const path = (id: string) => `${reservations}/${encodeURIComponent(id)}`;
 
 function query(filters: Record<string, string | number | boolean | undefined>) {
@@ -82,6 +104,25 @@ export const operationsApi = {
     return client.request<OpsFloorplan>(`/ops/floorplans?${query(filters)}`, {
       signal,
     });
+  },
+  tableCatalog(signal: AbortSignal) {
+    return client.request<TableCatalogData>(diningTables, { signal });
+  },
+  saveDiningTable(
+    body: DiningTableInput,
+    csrf: string,
+    target?: Pick<DiningTable, 'id' | 'version'>,
+  ) {
+    return client.request<DiningTable>(
+      target
+        ? `${diningTables}/${encodeURIComponent(target.id)}`
+        : diningTables,
+      {
+        method: target ? 'PATCH' : 'POST',
+        body: target ? { ...body, expectedVersion: target.version } : body,
+        headers: { 'X-CSRF-Token': csrf },
+      },
+    );
   },
   kitchen(filters: Kitchen['parameters']['query'], signal: AbortSignal) {
     return client.request<OpsKitchenResponse>(

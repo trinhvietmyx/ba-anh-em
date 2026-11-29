@@ -6,7 +6,7 @@ export type StaffAccountInput =
 export type StaffRole = components['schemas']['StaffRole'];
 type StaffAccountIssueInput =
   operations['issueStaffAccount']['requestBody']['content']['application/json'];
-type EmployeeAccount =
+export type EmployeeAccount =
   operations['issueStaffAccount']['responses'][201]['content']['application/json'];
 type AccountList =
   operations['listStaffAccounts']['responses'][200]['content']['application/json'];
@@ -40,6 +40,16 @@ export const staffAccountsApi = {
       {
         method: 'PATCH',
         body: { status: decision === 'approve' ? 'active' : 'rejected' },
+        headers: { 'X-CSRF-Token': csrf },
+      },
+    );
+  },
+  updateRole(id: string, role: StaffRole, csrf: string) {
+    return client.request<EmployeeAccount>(
+      `${path}/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: { role },
         headers: { 'X-CSRF-Token': csrf },
       },
     );

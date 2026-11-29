@@ -537,6 +537,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             role: components["schemas"]["StaffRole"];
+            status: "active" | "inactive" | "pending" | "rejected";
             username: string;
         };
         PendingStaffAccountDto: {

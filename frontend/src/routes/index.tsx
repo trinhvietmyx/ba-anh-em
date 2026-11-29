@@ -86,6 +86,10 @@ const LiveOpsFloor = screen(
   () => import('../features/operations/live-ops-floor'),
   'LiveOpsFloor',
 );
+const TableCatalog = screen(
+  () => import('../features/operations/table-catalog'),
+  'TableCatalog',
+);
 const LiveOpsDeposits = screen(
   () => import('../features/operations/live-ops-deposits'),
   'LiveOpsDeposits',
@@ -201,6 +205,9 @@ export function AppRoutes() {
                 path="so-do-ban"
                 element={bookingUsesApi ? <LiveOpsFloor /> : <OpsFloor />}
               />
+              {bookingUsesApi && (
+                <Route path="so-do-ban/danh-muc" element={<TableCatalog />} />
+              )}
               <Route path="chuan-bi-bep" element={<OpsKitchen />} />
               <Route
                 path="dat-coc"

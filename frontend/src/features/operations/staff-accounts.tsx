@@ -8,6 +8,7 @@ import {
   staffAccountsApi,
   staffAccountsKey,
   type AccountDecision,
+  type EmployeeAccount,
   type StaffAccountInput,
   type StaffRole,
 } from '../../api/staff-accounts-api';
@@ -22,6 +23,7 @@ import {
   Panel,
 } from '../../shared/ui';
 import { EmployeeAccountForm } from './staff-account-form';
+import { StaffRoleEditor } from './staff-role-editor';
 import {
   liveQuerySettings,
   OperationsReadError,
@@ -44,6 +46,7 @@ export function StaffAccounts() {
   });
   const [issuing, setIssuing] = useState(false);
   const [sendingIssue, setSendingIssue] = useState(false);
+  const [roleEditor, setRoleEditor] = useState<EmployeeAccount | null>(null);
   const [review, setReview] = useState<{
     id: string;
     name: string;
@@ -113,7 +116,7 @@ export function StaffAccounts() {
     <div className="ops-stack">
       <PageHead
         title="Tài khoản"
-        description="Cấp tài khoản nhân viên hoặc duyệt yêu cầu đăng ký."
+        description="Cấp tài khoản, duyệt đăng ký và cập nhật vai trò nhân viên."
         action={
           accounts.isSuccess && (
             <button
@@ -201,9 +204,31 @@ export function StaffAccounts() {
                       <span>{entry.username}</span>
                       <span>{STAFF_ROLE_LABELS[entry.role]}</span>
                     </div>
-                    <Badge tone={entry.active ? 'success' : 'neutral'}>
-                      {entry.active ? 'Đang hoạt động' : 'Ngừng hoạt động'}
-                    </Badge>
+                    <div className="ops-account-actions ops-account-status">
+                      <Badge tone={entry.active ? 'success' : 'neutral'}>
+                        {entry.active
+                          ? 'Đang hoạt động'
+                          : entry.status === 'rejected'
+                            ? 'Đã từ chối'
+                            : 'Ngừng hoạt động'}
+                      </Badge>
+                      {session.user &&
+                        entry.id !== session.user.id &&
+                        (entry.status === 'active' ||
+                          entry.status === 'inactive') && (
+                          <button
+                            type="button"
+                            className="button secondary"
+                            aria-label={`Đổi vai trò ${entry.username}`}
+                            onClick={() => {
+                              setFeedback('');
+                              setRoleEditor(entry);
+                            }}
+                          >
+                            Đổi vai trò
+                          </button>
+                        )}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -224,6 +249,20 @@ export function StaffAccounts() {
             assignRole
           />
         </Modal>
+      )}
+      {roleEditor && (
+        <StaffRoleEditor
+          account={roleEditor}
+          csrf={session.csrfToken}
+          close={() => setRoleEditor(null)}
+          onSaved={(account) => {
+            setRoleEditor(null);
+            setFeedback(
+              `Đã đổi vai trò của ${account.username} thành ${STAFF_ROLE_LABELS[account.role]}.`,
+            );
+            return refresh();
+          }}
+        />
       )}
       {review && (
         <Modal

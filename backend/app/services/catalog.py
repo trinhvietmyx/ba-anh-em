@@ -153,6 +153,15 @@ def list_tables(connection: Connection, q: str, area: str, active: bool | None) 
     ).fetchall()
 
 
+def list_dining_areas(connection: Connection) -> list[dict]:
+    return connection.execute(
+        """
+        SELECT id::text, name, is_active AS "isActive"
+        FROM dining_areas ORDER BY sort_order, code
+        """
+    ).fetchall()
+
+
 def save_table(
     connection: Connection,
     body: DiningTableInput,

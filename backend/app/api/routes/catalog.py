@@ -85,7 +85,10 @@ def list_dining_tables(
     active: bool | None = None,
 ) -> dict:
     require_permission(session, "menu.write")
-    return {"items": catalog.list_tables(conn, q.strip(), areaId, active)}
+    return {
+        "items": catalog.list_tables(conn, q.strip(), areaId, active),
+        "areas": catalog.list_dining_areas(conn),
+    }
 
 
 @router.post("/ops/dining-tables", response_model=DiningTable, status_code=201)

@@ -51,6 +51,7 @@ STAFF_PATHS = {
     "/van-hanh",
     "/van-hanh/dat-cho",
     "/van-hanh/so-do-ban",
+    "/van-hanh/so-do-ban/danh-muc",
     "/van-hanh/chuan-bi-bep",
     "/van-hanh/dat-coc",
     "/van-hanh/bao-cao",

@@ -51,3 +51,43 @@ def test_staff_role_uses_database_and_writes_require_csrf(client, demo_password)
     )
     assert logout.status_code == 204
     assert client.get("/api/v1/ops/sessions/current").status_code == 401
+
+
+def test_staff_role_change_updates_open_session_and_requires_admin(client, demo_password):
+    base = "/api/v1/ops"
+    admin = client.post(
+        f"{base}/sessions", json={"username": "demo-admin", "password": demo_password}
+    ).json()
+    headers = {"X-CSRF-Token": admin["csrfToken"]}
+    denied = client.patch(
+        f"{base}/staff-accounts/{admin['user']['id']}",
+        json={"role": "employee"},
+        headers=headers,
+    )
+    assert denied.status_code == 409
+
+    username = f"test-role-{token_hex(4)}"
+    issued = client.post(
+        f"{base}/staff-accounts",
+        json={"username": username, "displayName": "Test", "password": demo_password},
+        headers=headers,
+    )
+    assert issued.status_code == 201
+    endpoint = f"{base}/staff-accounts/{issued.json()['id']}"
+
+    with TestClient(client.app) as employee:
+        login = employee.post(
+            f"{base}/sessions", json={"username": username, "password": demo_password}
+        )
+        assert login.status_code == 201
+        own_headers = {"X-CSRF-Token": login.json()["csrfToken"]}
+        assert (
+            employee.patch(endpoint, json={"role": "admin"}, headers=own_headers).status_code == 403
+        )
+
+        changed = client.patch(endpoint, json={"role": "kitchen"}, headers=headers)
+        assert changed.status_code == 200
+        assert changed.json()["status"] == "active"
+        session = employee.get(f"{base}/sessions/current").json()
+        assert session["role"] == "kitchen"
+        assert session["permissions"] == ["kitchen.read", "kitchen.update"]

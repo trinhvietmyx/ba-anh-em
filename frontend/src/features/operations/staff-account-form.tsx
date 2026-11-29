@@ -7,6 +7,35 @@ import type {
 import { STAFF_ROLE_LABELS } from '../../shared/access';
 import { Notice } from '../../shared/ui';
 
+export function StaffRoleField({
+  role,
+  onChange,
+  disabled,
+}: {
+  role: StaffRole;
+  onChange: (role: StaffRole) => void;
+  disabled: boolean;
+}) {
+  return (
+    <label className="ops-field">
+      <span>Vai trò</span>
+      <select
+        name="role"
+        className="input"
+        value={role}
+        onChange={(event) => onChange(event.currentTarget.value as StaffRole)}
+        disabled={disabled}
+      >
+        {Object.entries(STAFF_ROLE_LABELS).map(([value, name]) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function EmployeeAccountForm({
   submit,
   label,
@@ -93,24 +122,7 @@ export function EmployeeAccountForm({
         <small>3–64 ký tự, không có khoảng trắng hoặc dấu tiếng Việt.</small>
       </label>
       {assignRole && (
-        <label className="ops-field">
-          <span>Vai trò</span>
-          <select
-            name="role"
-            className="input"
-            value={role}
-            onChange={(event) =>
-              setRole(event.currentTarget.value as StaffRole)
-            }
-            disabled={busy}
-          >
-            {Object.entries(STAFF_ROLE_LABELS).map(([value, name]) => (
-              <option key={value} value={value}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <StaffRoleField role={role} onChange={setRole} disabled={busy} />
       )}
       <label className="ops-field">
         <span>Mật khẩu</span>

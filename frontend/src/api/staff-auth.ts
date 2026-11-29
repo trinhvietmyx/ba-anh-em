@@ -7,6 +7,7 @@ const operationsReturnPaths = new Set<string>([
   OPS_PATHS.accounts,
   OPS_PATHS.bookings,
   OPS_PATHS.floor,
+  OPS_PATHS.tableCatalog,
   OPS_PATHS.kitchen,
   OPS_PATHS.deposits,
   OPS_PATHS.reports,

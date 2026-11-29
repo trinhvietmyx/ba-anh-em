@@ -21,6 +21,7 @@ type StaffSessionResponse =
 export type StaffSession = Omit<StaffSessionResponse, 'permissions'> & {
   permissions: string[];
   role?: 'employee' | 'kitchen' | 'manager' | 'admin';
+  user?: { id: string };
 };
 export type MenuDraft =
   operations['createOpsMenuItem']['requestBody']['content']['application/json'];

@@ -22,6 +22,7 @@ export const OPS_PATHS = {
   accounts: '/van-hanh/tai-khoan',
   bookings: '/van-hanh/dat-cho',
   floor: '/van-hanh/so-do-ban',
+  tableCatalog: '/van-hanh/so-do-ban/danh-muc',
   kitchen: '/van-hanh/chuan-bi-bep',
   deposits: '/van-hanh/dat-coc',
   reports: '/van-hanh/bao-cao',
@@ -90,6 +91,7 @@ export function operationsPageAccess(
     )
       permission = 'reservations.read';
     else if (pathname === OPS_PATHS.floor) permission = 'floorplan.read';
+    else if (pathname === OPS_PATHS.tableCatalog) permission = 'menu.write';
     else if (pathname === OPS_PATHS.deposits) permission = 'deposits.read';
     else if (pathname === OPS_PATHS.kitchen) permission = 'kitchen.read';
     else if (pathname === OPS_PATHS.reports) permission = 'reports.read';
