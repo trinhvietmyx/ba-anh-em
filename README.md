@@ -22,6 +22,7 @@
 <p align="center">
   <a href="#demo">Xem hành trình</a> ·
   <a href="#demo-van-hanh">Demo vận hành</a> ·
+  <a href="#demo-doi-vai-tro-va-danh-muc-ban">Đổi vai trò và danh mục bàn</a> ·
   <a href="#demo-nang-cao">Demo nâng cao</a> ·
   <a href="#demo-tai-khoan-va-ban-tiec">Tài khoản và xếp bàn tiệc</a> ·
   <a href="#giao-dien">Bộ ảnh giao diện</a> ·
@@ -65,8 +66,8 @@ Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc th
 | Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, chọn món trước, xem lịch sử đặt bàn và cọc, gửi yêu cầu tiệc và đánh giá sau khi dùng bữa |
 | Nhân viên | Theo dõi lượt, phân bàn, cập nhật phục vụ và đối chiếu cọc theo quyền |
 | Bếp | Xem phiếu đặt món theo ca và cập nhật tiến độ chuẩn bị |
-| Quản lý | Cập nhật thực đơn, duyệt yêu cầu và xếp bàn tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
-| Quản trị viên | Xem, cấp và duyệt tài khoản nhân sự |
+| Quản lý | Cập nhật thực đơn và danh mục bàn, duyệt yêu cầu và xếp bàn tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
+| Quản trị viên | Có các quyền của Quản lý, đồng thời cấp, duyệt và đổi vai trò tài khoản nhân viên |
 
 <a name="demo-van-hanh"></a>
 
@@ -83,7 +84,7 @@ Dùng dữ liệu thử và tài khoản quản lý do nhóm cấp. Tạo một 
 ### Sơ đồ bàn
 
 1. Chọn ngày và giờ của lượt thử. Tìm bàn có mã lượt tương ứng và kiểm tra trạng thái **Đã đặt**. [Sơ đồ bàn](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/so-do-ban)
-2. Để kiểm tra qua API, dùng phiên quản lý và bàn dành riêng để thử. Lấy `id` và `version` từ `GET /api/v1/ops/dining-tables`. Gửi `PATCH /api/v1/ops/dining-tables/{table_id}` với `expectedVersion` và thông tin bàn, lần lượt thử `isActive: false` và sức chứa mới khiến lượt đang được xếp thiếu chỗ. Cả hai yêu cầu trả `409`. Tải lại sơ đồ để đối chiếu bàn vẫn hiện **Đã đặt**.
+2. Dùng tài khoản Quản lý, mở **Danh mục bàn** và bấm **Sửa** ở bàn dành riêng cho lượt thử. Bỏ chọn **Đang hoạt động** rồi bấm **Lưu bàn**. Hệ thống yêu cầu chuyển lượt sang bàn khác trước khi tắt bàn. Tải lại sơ đồ và kiểm tra bàn vẫn hiện **Đã đặt**. [Danh mục bàn](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/so-do-ban/danh-muc)
 3. Tìm đúng mã lượt thử, chọn **Hủy lượt đặt** và nhập lý do. Quay lại sơ đồ ở cùng khung giờ để kiểm tra bàn đã được giải phóng khỏi lượt đó. [Danh sách đặt chỗ](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dat-cho)
 
 ### Báo cáo
@@ -91,6 +92,22 @@ Dùng dữ liệu thử và tài khoản quản lý do nhóm cấp. Tạo một 
 1. Đặt **Từ ngày** và **Đến ngày** bằng ngày phục vụ của lượt thử, rồi chọn **Nhóm theo → Ngày**. Đối chiếu các thẻ **Lượt đặt**, **Sử dụng bàn** và dòng **Đã hủy** trong bảng trạng thái. [Báo cáo](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/bao-cao)
 2. Chọn **Tuần** hoặc **Tháng** để xem cách gộp số liệu. Chỉ số **Sử dụng bàn** tính thời lượng đã xếp trong kỳ trên các bàn đang hoạt động.
 3. Đối chiếu với ca kiểm thử trên Vercel. Khi thêm một lượt hoàn thành gắn với bàn đã ngừng hoạt động, tổng lượt và số lượt hoàn thành tăng 1, còn tỷ lệ sử dụng bàn giữ nguyên. [Ca kiểm thử báo cáo](backend/tests/test_required_workflows.py)
+
+<a name="demo-doi-vai-tro-va-danh-muc-ban"></a>
+
+## Demo đổi vai trò và quản lý danh mục bàn trên Vercel
+
+### Đổi vai trò của tài khoản đã cấp
+
+1. Đăng nhập bằng tài khoản **Quản trị viên** do nhóm cấp. Trong **Tài khoản → Tài khoản nhân viên**, tìm tài khoản thử đang có vai trò **Nhân viên**, rồi bấm **Đổi vai trò**. Hệ thống ẩn nút đổi vai trò trên tài khoản đang dùng để đăng nhập. [Trang Tài khoản](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/tai-khoan)
+2. Chọn **Quản lý**, bấm **Lưu vai trò** và kiểm tra vai trò mới trong danh sách.
+3. Dùng cửa sổ riêng tư để đăng nhập bằng tài khoản vừa đổi. Kiểm tra tài khoản mở được **Sơ đồ bàn → Danh mục bàn** và không có quyền vào **Tài khoản**. Sau khi thử, dùng phiên Quản trị viên để trả tài khoản thử về vai trò ban đầu. [Đăng nhập vận hành](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dang-nhap)
+
+### Thêm và sửa bàn
+
+1. Dùng tài khoản **Quản lý** hoặc **Quản trị viên**, mở **Sơ đồ bàn → Danh mục bàn** và bấm **Thêm bàn**. [Danh mục bàn](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/so-do-ban/danh-muc)
+2. Nhập mã thử chưa dùng, ví dụ `DEMO-01`, chọn một khu vực và nhập sức chứa **4**. Bỏ chọn **Đang hoạt động** để bàn thử không được dùng để nhận đặt chỗ, rồi bấm **Lưu bàn**.
+3. Tìm đúng mã bàn, bấm **Sửa**, đổi sức chứa thành **6** và bấm **Lưu bàn**. Tải lại trang để kiểm tra bàn vẫn hiển thị **6 chỗ** và **Ngừng hoạt động**.
 
 <a name="demo-nang-cao"></a>
 
