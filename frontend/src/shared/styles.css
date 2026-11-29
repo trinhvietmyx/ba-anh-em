@@ -514,50 +514,12 @@ textarea.input {
 .menu-toggle:hover {
   background: var(--cocoa);
 }
-.extra-nav {
-  position: relative;
-}
-.extra-nav summary {
-  display: flex;
-  list-style: none;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  cursor: pointer;
-  color: var(--inverse);
-}
-.extra-nav summary:hover,
-.extra-nav[open] summary,
-.extra-nav:has([aria-current='page']) summary {
-  color: var(--amber);
-}
-.extra-nav summary::-webkit-details-marker {
-  display: none;
-}
-.extra-nav > div {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-end: 0;
-  min-inline-size: 176px;
-  padding: 6px;
-  border-radius: 10px;
-}
-.extra-nav > div,
 .mobile-nav {
   background: var(--charcoal);
   color: var(--inverse);
   border: 1px solid color-mix(in srgb, var(--control) 62%, var(--charcoal));
   box-shadow: 0 10px 24px color-mix(in srgb, var(--charcoal) 48%, transparent);
 }
-.extra-nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 12px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-.extra-nav a:is(:hover, :focus-visible, [aria-current='page']),
 .mobile-nav > a:is(:hover, :focus-visible, [aria-current='page']) {
   background: var(--cocoa);
   color: var(--amber);
@@ -1102,22 +1064,6 @@ dd {
     padding-inline: 12px;
     border-radius: 6px;
     font-weight: 600;
-  }
-  .mobile-nav .extra-nav summary {
-    justify-content: space-between;
-    padding-inline: 12px;
-    border-radius: 6px;
-    font-weight: 600;
-  }
-  .mobile-nav .extra-nav[open] summary {
-    background: var(--cocoa);
-  }
-  .mobile-nav .extra-nav > div {
-    position: static;
-    min-inline-size: 0;
-    padding: 0 0 0 12px;
-    border: 0;
-    box-shadow: none;
   }
   .deposit-grid[data-payable='true'] {
     grid-template-columns: minmax(0, 1fr);

@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, Flame, Menu, X } from 'lucide-react';
+import { CalendarDays, Flame, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ChatWidget } from '../features/chat/chat';
-import { bookingUsesApi } from '../api/booking-api';
 import { TemporaryBill } from '../features/preorder/temporary-bill';
 import { useRestaurant } from './restaurant-context';
 import '../features/menu/catalog.css';
@@ -21,54 +20,27 @@ function Brand() {
   );
 }
 
-const primaryLinks = [
-  ['/', 'Trang chủ'],
-  ['/thuc-don', 'Thực đơn'],
-];
-const extraLinks = [
-  ['/tra-cuu-dat-cho', 'Tra cứu đặt chỗ'],
-  ['/dat-tiec', 'Đặt tiệc'],
-  ['/danh-gia', 'Đánh giá'],
-  ...(bookingUsesApi ? [['/tai-khoan', 'Tài khoản']] : []),
-];
+const navigationLinks = [
+  ['/', 'Trang chủ', false],
+  ['/thuc-don', 'Thực đơn', false],
+  ['/tra-cuu-dat-cho', 'Tra cứu đặt chỗ', true],
+  ['/dat-tiec', 'Đặt tiệc', true],
+  ['/danh-gia', 'Đánh giá', true],
+] as const;
 
-function ExtraNavigation() {
+function NavigationLinks() {
   const { setExpanded } = useRestaurant();
 
-  return (
-    <details
-      className="extra-nav"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          event.currentTarget.open = false;
-      }}
-      onKeyDown={(event) => {
-        const details = event.currentTarget;
-        if (event.key !== 'Escape' || !details.open) return;
-        event.preventDefault();
-        event.stopPropagation();
-        details.open = false;
-        details.querySelector('summary')?.focus();
-      }}
+  return navigationLinks.map(([to, label, expandsDemo]) => (
+    <NavLink
+      key={to}
+      to={to}
+      end
+      onClick={expandsDemo ? () => setExpanded(true) : undefined}
     >
-      <summary onClick={() => setExpanded(true)}>
-        Mở rộng <ChevronDown size={14} aria-hidden="true" />
-      </summary>
-      <div>
-        {extraLinks.map(([to, label]) => (
-          <NavLink
-            key={to}
-            to={to ?? '/'}
-            onClick={(event) =>
-              event.currentTarget.closest('details')?.removeAttribute('open')
-            }
-          >
-            {label}
-          </NavLink>
-        ))}
-      </div>
-    </details>
-  );
+      {label}
+    </NavLink>
+  ));
 }
 
 export function PublicLayout() {
@@ -86,12 +58,7 @@ export function PublicLayout() {
         <div className="container header-inner">
           <Brand />
           <nav className="desktop-nav" aria-label="Điều hướng chính">
-            {primaryLinks.map(([to, label]) => (
-              <NavLink key={to} to={to ?? '/'} end>
-                {label}
-              </NavLink>
-            ))}
-            <ExtraNavigation />
+            <NavigationLinks />
           </nav>
           <div className="header-actions">
             <TemporaryBill />
@@ -122,12 +89,7 @@ export function PublicLayout() {
                 menuButton.current?.focus();
               }}
             >
-              {primaryLinks.map(([to, label]) => (
-                <NavLink key={to} to={to ?? '/'} end>
-                  {label}
-                </NavLink>
-              ))}
-              <ExtraNavigation />
+              <NavigationLinks />
             </nav>
           )}
         </div>
