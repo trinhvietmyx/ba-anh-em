@@ -29,7 +29,7 @@
   <a href="#cai-dat">Chạy trên máy</a> ·
   <a href="#kien-truc">Kiến trúc</a> ·
   <a href="#api">API</a> ·
-  <a href="#kiem-thu">Kiểm thử</a> ·
+  <a href="#nghiem-thu-vercel">Nghiệm thu Vercel</a> ·
   <a href="#ho-so">Hồ sơ đồ án</a>
 </p>
 
@@ -138,7 +138,7 @@ Cả ba luồng đã được kiểm tra trên Vercel. Dùng dữ liệu thử v
 
 ### Tài khoản khách
 
-1. Từ trang chủ, chọn **Mở rộng → Tài khoản**. Bấm **Đăng ký**, điền tên, tên đăng nhập, mật khẩu thử và ô **Nhập lại mật khẩu** rồi bấm **Tạo tài khoản**. Sau thông báo thành công, đăng nhập với tài khoản vừa tạo. [Trang tài khoản](https://ba-anh-em-hutech-demo.vercel.app/tai-khoan)
+1. Mở trang **Tài khoản khách**. Bấm **Đăng ký**, điền tên, tên đăng nhập, mật khẩu thử và ô **Nhập lại mật khẩu** rồi bấm **Tạo tài khoản**. Sau thông báo thành công, đăng nhập với tài khoản vừa tạo. [Trang tài khoản](https://ba-anh-em-hutech-demo.vercel.app/tai-khoan)
 2. Thử **Đổi mật khẩu** bằng cách nhập mật khẩu hiện tại và mật khẩu mới, rồi bấm **Lưu mật khẩu**. Chọn **Đăng xuất** và đăng nhập lại bằng mật khẩu mới.
 
 ### Lịch sử đặt bàn
@@ -413,17 +413,34 @@ Mở [Swagger trên máy](http://127.0.0.1:8000/docs) để xem schema và thử
 
 Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ, ghép bàn khi duyệt tiệc, điều kiện gửi và công bố đánh giá, cùng ngữ cảnh xác nhận đặt qua chat. Các ca kiểm thử tự động của Groq dùng phản hồi giả lập.
 
-Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng giờ tranh bàn cuối nhận lần lượt một kết quả `201` và một kết quả `409`. Gửi lại cùng khóa trả cùng mã lượt, phiên khách khác nhận `404`, và tổng tiền món được tính từ đơn giá tại backend.
+Kiểm tra tích hợp trên PostgreSQL riêng xác nhận gửi lại cùng khóa trả cùng mã lượt, phiên khách khác nhận `404` và tổng tiền món được tính từ đơn giá tại backend.
 
-**Đã kiểm tra trên demo công khai**
+<a name="nghiem-thu-vercel"></a>
 
-- **Groq** dùng `qwen/qwen3.8-27b`. Đã xác nhận `search_menu` trả về hai món gà và `prepare_booking` tạo nháp hợp lệ.
-- **Đặt tiệc và đánh giá** đã thử từ lúc khách gửi yêu cầu đến khi quản lý duyệt tiệc, công bố rồi ẩn bài đánh giá. [Các bước demo](#demo-nang-cao)
-- **VietQR** tạo và hiển thị mã cọc MBBank 200.000 ₫ kèm nội dung chuyển khoản riêng. Phiên kiểm thử dừng ở bước hiển thị mã QR.
-- **Bếp, sơ đồ bàn và báo cáo** đã kiểm tra phiếu đã hủy, thao tác cập nhật bàn trả `409` và tỷ lệ sử dụng bàn khi có bàn đã ngừng hoạt động. [Các bước demo vận hành](#demo-van-hanh)
-- **Tài khoản, lịch sử và xếp bàn tiệc** đã thử đổi mật khẩu, mở lại lượt đặt từ phiên trình duyệt riêng và lưu phương án ghép bàn. [Các bước demo](#demo-tai-khoan-va-ban-tiec)
+### Nghiệm thu cuối trên Vercel
 
-Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Neon đã áp dụng migration `0006_events_reviews` cho đặt tiệc và đánh giá. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
+Ngày **30/11/2026**, bản ứng dụng tại commit `1e349c8` đạt các ca nghiệm thu cho chức năng bắt buộc và cả ba chức năng nâng cao. Phần mềm sẵn sàng demo và nộp mã nguồn. [Demo công khai](https://ba-anh-em-hutech-demo.vercel.app/) · [Phiên bản được nghiệm thu](https://github.com/trinhvietmyx/ba-anh-em/commit/1e349c8d9e1776d4c8feabd3d8816cdd30ef0ec4) · [Đề tài gốc](docs/requirements/yeu-cau-de-tai.txt)
+
+#### Frontend
+
+- **6 bài kiểm thử cục bộ** đạt. ESLint, kiểm tra kiểu TypeScript và build Vite đều đạt.
+- Trên demo, khách đặt bàn theo giờ và số người mà không cần tài khoản, đặt món trước, xem mã VietQR và tra cứu lượt đặt. Trang vận hành hiển thị đúng bàn đã xếp, tiến độ bếp và báo cáo. [Demo vận hành](#demo-van-hanh)
+- Admin đổi tài khoản thử từ Nhân viên sang Quản lý. Tài khoản đó thêm được bàn 4 chỗ và sửa thành 6 chỗ. Lịch sử đặt bàn còn truy cập được trong phiên mới và phương án xếp lại 2 bàn cho tiệc 12 khách lưu đúng. [Đổi vai trò và danh mục bàn](#demo-doi-vai-tro-va-danh-muc-ban) · [Tài khoản và xếp bàn tiệc](#demo-tai-khoan-va-ban-tiec)
+
+#### Backend
+
+- **39 bài kiểm thử FastAPI** với PostgreSQL cục bộ đạt. API trên Vercel đã xác nhận tạo, sửa, công bố và ẩn món, duyệt đổi giờ, duyệt hủy và cập nhật báo cáo.
+- Groq đã gọi `search_menu` để gợi ý hai món và `check_availability` khi đặt bàn. Lượt tạo qua chat được ghi nhận với nguồn `chat`. Luồng nâng cao còn xác nhận duyệt tiệc và ghép bàn, công bố rồi ẩn đánh giá. [Demo ba chức năng nâng cao](#demo-nang-cao)
+- VietQR hiển thị đúng số tiền và nội dung chuyển khoản. Khi đối chiếu thủ công bằng giao dịch mô phỏng, API trả `409` với số tiền sai và xác nhận lượt khi số tiền khớp.
+
+#### Cơ sở dữ liệu
+
+- PostgreSQL trên Neon đã áp dụng migration `0006_events_reviews`, có **30 bàn hoạt động** và **64 món công khai**. [Kiểm tra kết nối API](https://ba-anh-em-hutech-demo.vercel.app/api/v1/health/ready)
+- Ràng buộc chống trùng bàn hoạt động trên môi trường demo. Hai yêu cầu đồng thời tranh bàn cuối trả một `201` và một `409`. Ca no-show yêu cầu xác nhận, giải phóng bàn và tăng đúng một lượt trong báo cáo. Dữ liệu nghiệp vụ thử đã được dọn sau khi kiểm tra.
+
+Loại gói tài khoản Groq chưa được đối chiếu. Việc dùng thử tại nhà hàng vẫn được hoãn theo đề gốc.
+
+Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
 
 <a name="ho-so"></a>
 
