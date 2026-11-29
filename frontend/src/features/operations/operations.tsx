@@ -2619,7 +2619,7 @@ export function OpsReports() {
           {
             label: 'Sử dụng bàn',
             value: tableUse === null ? '—' : reportRatio.format(tableUse),
-            detail: 'Tỷ lệ thời gian bàn được dùng trong kỳ',
+            detail: 'Tính theo bàn đang hoạt động và thời lượng đã xếp trong kỳ',
             icon: Sofa,
           },
           {

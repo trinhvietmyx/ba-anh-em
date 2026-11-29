@@ -8,7 +8,9 @@ from app.services.reservations import VENUE_ZONE
 BASE = "/api/v1"
 
 
-def reserve(client: TestClient, offset: int, time: str = "18:00") -> tuple[dict, dict]:
+def reserve(
+    client: TestClient, offset: int, time: str = "18:00", *, guests: int = 10
+) -> tuple[dict, dict]:
     session = client.post(f"{BASE}/guest/sessions").json()
     headers = {"X-CSRF-Token": session["csrfToken"], "Idempotency-Key": str(uuid4())}
     day = datetime.now(VENUE_ZONE).date() + timedelta(days=offset)
@@ -18,7 +20,7 @@ def reserve(client: TestClient, offset: int, time: str = "18:00") -> tuple[dict,
         json={
             "date": day.isoformat(),
             "time": time,
-            "guests": 10,
+            "guests": guests,
             "contact": {"name": "Khách kiểm thử", "phone": "0900000000"},
         },
     )

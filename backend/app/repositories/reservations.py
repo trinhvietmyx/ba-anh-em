@@ -277,10 +277,14 @@ def save_preorder(
         ON CONFLICT (reservation_id) DO UPDATE SET
             total_vnd = excluded.total_vnd,
             note = excluded.note,
-            released_to_kitchen_at = CASE WHEN excluded.released_to_kitchen_at IS NULL THEN NULL
-                ELSE coalesce(preorders.released_to_kitchen_at, excluded.released_to_kitchen_at)
+            released_to_kitchen_at = coalesce(
+                preorders.released_to_kitchen_at, excluded.released_to_kitchen_at
+            ),
+            kitchen_status = CASE
+                WHEN preorders.released_to_kitchen_at IS NOT NULL
+                    AND excluded.released_to_kitchen_at IS NULL THEN 'cancelled'
+                ELSE 'pending'
             END,
-            kitchen_status = 'pending',
             updated_at = clock_timestamp()
         RETURNING id
     """,
@@ -489,6 +493,34 @@ def find_tables(conn: Db, codes: list[str]) -> list[Row]:
     ).fetchall()
 
 
+def table_update_conflicts(conn: Db, table_id: UUID, proposed_seats: int | None) -> bool:
+    row = conn.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM table_allocations al JOIN reservations r ON r.id = al.reservation_id
+            WHERE al.dining_table_id = %(table_id)s AND al.state IN ('held', 'committed')
+              AND r.status IN ('pending', 'confirmed', 'arrived')
+              AND (r.status = 'arrived' OR r.ends_at > clock_timestamp())
+              AND (r.status <> 'pending' OR r.hold_until > clock_timestamp())
+              AND (
+                %(seats)s::integer IS NULL OR %(seats)s + (
+                    SELECT coalesce(sum(t.seats), 0)
+                    FROM table_allocations other
+                    JOIN dining_tables t ON t.id = other.dining_table_id AND t.is_active
+                    JOIN dining_areas a ON a.id = t.dining_area_id AND a.is_active
+                    WHERE other.reservation_id = r.id AND other.dining_table_id <> al.dining_table_id
+                      AND other.state IN ('held', 'committed')
+                ) < r.guest_count
+              )
+        ) AS conflict
+    """,
+        {"table_id": table_id, "seats": proposed_seats},
+    ).fetchone()
+    assert row is not None
+    return row["conflict"]
+
+
 def active_areas(conn: Db) -> list[Row]:
     return conn.execute("""
         SELECT code, name FROM dining_areas WHERE is_active ORDER BY sort_order, code
@@ -538,10 +570,26 @@ def overlapping_reservations(conn: Db, start: datetime, end: datetime) -> list[R
 def kitchen_rows(conn: Db, start: datetime, end: datetime) -> list[Row]:
     return conn.execute(
         """
-        SELECT r.*, p.kitchen_status, p.note AS preorder_note, p.released_to_kitchen_at
+        SELECT r.*, CASE WHEN p.released_to_kitchen_at IS NULL THEN 'cancelled'
+                         ELSE p.kitchen_status END AS kitchen_status,
+               p.note AS preorder_note
         FROM reservations r JOIN preorders p ON p.reservation_id = r.id
         WHERE r.starts_at >= %s AND r.starts_at < %s
-          AND r.status IN ('confirmed', 'arrived') AND p.released_to_kitchen_at IS NOT NULL
+          AND r.status IN ('confirmed', 'arrived', 'cancelled', 'no_show')
+          AND (
+            (p.released_to_kitchen_at IS NOT NULL
+              AND (r.status IN ('confirmed', 'arrived') OR p.kitchen_status = 'cancelled'))
+            OR (
+              -- Phiếu từ bản cũ bị mất thời điểm chuyển bếp khi khách bỏ hết món.
+              p.released_to_kitchen_at IS NULL
+              AND NOT EXISTS (SELECT 1 FROM preorder_items WHERE preorder_id = p.id)
+              AND EXISTS (
+                SELECT 1 FROM reservation_events e
+                WHERE e.reservation_id = r.id AND e.event_type = 'preorder_updated'
+                  AND e.data ? 'deltas'
+              )
+            )
+          )
         ORDER BY r.starts_at, r.id
     """,
         (start, end),
@@ -583,19 +631,21 @@ def top_dishes(conn: Db, start: datetime, end: datetime) -> list[Row]:
 def table_use(conn: Db, start: datetime, end: datetime) -> tuple[float, int]:
     row = conn.execute(
         """
+        WITH active_tables AS (
+            SELECT t.id FROM dining_tables t
+            JOIN dining_areas a ON a.id = t.dining_area_id AND a.is_active
+            WHERE t.is_active
+        )
         SELECT (
             SELECT coalesce(sum(extract(epoch FROM (
                 least(upper(al.occupied_during), %(end)s) -
                 greatest(lower(al.occupied_during), %(start)s)
             )) / 60), 0) FROM table_allocations al
+            JOIN active_tables t ON t.id = al.dining_table_id
             JOIN reservations r ON r.id = al.reservation_id
             WHERE al.state = 'committed' AND r.status IN ('confirmed', 'arrived', 'completed')
                 AND al.occupied_during && tstzrange(%(start)s, %(end)s, '[)')
-        ) AS occupied_minutes, (
-            SELECT count(*) FROM dining_tables t
-            JOIN dining_areas a ON a.id = t.dining_area_id AND a.is_active
-            WHERE t.is_active
-        ) AS table_count
+        ) AS occupied_minutes, (SELECT count(*) FROM active_tables) AS table_count
     """,
         {"start": start, "end": end},
     ).fetchone()
