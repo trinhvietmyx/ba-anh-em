@@ -531,7 +531,8 @@
 .ops-search .input {
   padding-left: 37px;
 }
-.ops-filter-reset {
+.ops-filter-reset,
+.ops-filter-toggle {
   min-height: 48px;
   align-self: flex-end;
 }

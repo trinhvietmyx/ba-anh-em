@@ -117,7 +117,7 @@ export function LiveOpsList() {
       <div className="ops-filters" role="group" aria-label="Bộ lọc lượt đặt">
         {mayManageChanges && (
           <button
-            className={pendingChanges ? 'button' : 'button secondary'}
+            className={`button ops-filter-toggle${pendingChanges ? '' : ' secondary'}`}
             type="button"
             aria-pressed={pendingChanges}
             onClick={() =>
