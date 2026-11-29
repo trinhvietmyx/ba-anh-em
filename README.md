@@ -20,6 +20,7 @@
 
 <p align="center">
   <a href="#demo">Xem hành trình</a> ·
+  <a href="#demo-nang-cao">Demo nâng cao</a> ·
   <a href="#giao-dien">Bộ ảnh giao diện</a> ·
   <a href="#cai-dat">Chạy trên máy</a> ·
   <a href="#kien-truc">Kiến trúc</a> ·
@@ -58,11 +59,34 @@ Khách chọn khung giờ còn bàn, đặt món trước và theo dõi cọc th
 
 | Vai trò | Chức năng chính |
 | --- | --- |
-| Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, lưu món, xem kết quả và cọc |
+| Khách hàng | Xem thực đơn, đặt bàn trên web hoặc qua chat, chọn món trước, theo dõi lượt đặt và cọc, gửi yêu cầu tiệc và đánh giá sau khi dùng bữa |
 | Nhân viên | Theo dõi lượt, phân bàn, cập nhật phục vụ và đối chiếu cọc theo quyền |
 | Bếp | Xem phiếu đặt món theo ca và cập nhật tiến độ chuẩn bị |
-| Quản lý | Cập nhật thực đơn, theo dõi hoạt động phục vụ và xem báo cáo |
+| Quản lý | Cập nhật thực đơn, duyệt yêu cầu tiệc, kiểm duyệt đánh giá, theo dõi phục vụ và xem báo cáo |
 | Quản trị viên | Xem, cấp và duyệt tài khoản nhân sự |
+
+<a name="demo-nang-cao"></a>
+
+## Demo ba chức năng nâng cao
+
+Cả ba luồng đã được kiểm tra trên Vercel. Dùng dữ liệu thử và giữ nguyên phiên trình duyệt của khách để mở lại lượt vừa tạo. Các bước duyệt cần tài khoản quản lý hoặc quản trị viên do nhóm cấp riêng. [Đăng nhập vận hành](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dang-nhap)
+
+### 1. Đặt tiệc và sự kiện
+
+1. Chọn ngày và giờ phục vụ, nhập 12 khách, dịp tổ chức và thông tin liên hệ thử. Bấm **Gửi yêu cầu đặt tiệc**. Yêu cầu hiện **Chờ xử lý**. [Trang đặt tiệc](https://ba-anh-em-hutech-demo.vercel.app/dat-tiec)
+2. Trong khu vực vận hành, mở đúng yêu cầu vừa gửi và bấm **Duyệt tiệc**. Khi đủ chỗ, hệ thống tạo lượt đặt đã xác nhận và tự ghép bàn. Lượt thử 12 khách trên Vercel được ghép 2 bàn. [Quản lý yêu cầu đặt tiệc](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dat-tiec)
+3. Về trang khách, tải lại và mở liên kết **Xem lượt** trên yêu cầu **Đã duyệt** để lấy mã lượt cho bước đánh giá.
+
+### 2. Đánh giá nhà hàng
+
+1. Tìm lượt vừa duyệt theo mã. Mở chi tiết rồi lần lượt chọn **Ghi nhận khách đã đến** và **Hoàn tất phục vụ**. [Danh sách đặt chỗ](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/dat-cho)
+2. Trong phiên khách, mở lại kết quả đặt bàn, chọn **Đánh giá nhà hàng**, chấm 5 sao, nhập nhận xét thử và bấm **Gửi đánh giá**. Bài ở trạng thái **Chờ kiểm duyệt**.
+3. Quản lý chọn **Công bố**. Tải lại trang công khai để thấy bài. Khi thử xong, chọn bộ lọc **Đã công bố**, nhập lý do rồi bấm **Ẩn đánh giá**. [Quản lý đánh giá](https://ba-anh-em-hutech-demo.vercel.app/van-hanh/danh-gia) · [Đánh giá công khai](https://ba-anh-em-hutech-demo.vercel.app/danh-gia)
+
+### 3. Groq Tool Calling
+
+1. Bấm **Mở trợ lý AI** và gửi “Gợi ý 2 món gà có trong thực đơn dưới 400.000 đồng.” Groq gọi `search_menu`. Câu trả lời hiển thị món và giá từ thực đơn. [Trang chủ demo](https://ba-anh-em-hutech-demo.vercel.app/)
+2. Gõ **Đặt bàn**, chọn ngày, số khách và giờ còn trống. Nhập liên hệ thử rồi bấm **Xem lại yêu cầu** để xem nháp. Khi khách bấm **Xác nhận gửi yêu cầu**, hệ thống kiểm tra lại nháp qua Groq rồi gửi yêu cầu đặt bàn.
 
 <a name="giao-dien"></a>
 
@@ -300,7 +324,12 @@ Mở [Swagger trên máy](http://127.0.0.1:8000/docs) để xem schema và thử
 | POST | `/reservations` | Tạo lượt đặt bàn |
 | PUT | `/reservations/{code}/preorders` | Lưu món đặt trước |
 | POST | `/reservations/{code}/deposits` | Cấp khoản cọc và đường dẫn VietQR |
-| POST | `/chat/messages` | Tư vấn món hoặc chuẩn bị xác nhận đặt bàn |
+| POST | `/event-requests` | Gửi yêu cầu đặt tiệc |
+| PATCH | `/ops/event-requests/{event_id}` | Xử lý yêu cầu đặt tiệc |
+| POST | `/reservations/{code}/reviews` | Gửi đánh giá cho lượt đã hoàn thành |
+| GET | `/reviews` | Xem đánh giá đã công bố |
+| PATCH | `/ops/reviews/{review_id}` | Công bố hoặc ẩn đánh giá |
+| POST | `/chat/messages` | Tra thực đơn và chuẩn bị nháp đặt bàn qua Groq Tool Calling |
 | GET | `/ops/floorplans` | Xem sơ đồ bàn theo khung giờ |
 | GET | `/ops/kitchen/preparations` | Đọc phiếu chuẩn bị bếp |
 | GET | `/ops/reports` | Tổng hợp báo cáo theo kỳ |
@@ -317,16 +346,17 @@ Mở [Swagger trên máy](http://127.0.0.1:8000/docs) để xem schema và thử
 | Backend | Cài `requirements-dev.txt` rồi chạy `python -m ruff check .` và `python -m pytest` trong `backend/` |
 | PostgreSQL | Đặt `TEST_DATABASE_URL` trỏ tới database kiểm thử. Bộ test tạo schema riêng để chạy migration và dữ liệu mẫu. |
 
-Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ và ngữ cảnh xác nhận đặt qua chat. Các ca kiểm thử tự động của Groq dùng phản hồi giả lập.
+Bộ test bao phủ khung giờ, phân quyền, đối chiếu cọc đúng hoặc đến trễ, ghép bàn khi duyệt tiệc, điều kiện gửi và công bố đánh giá, cùng ngữ cảnh xác nhận đặt qua chat. Các ca kiểm thử tự động của Groq dùng phản hồi giả lập.
 
 Kiểm tra tích hợp trên PostgreSQL riêng cho thấy hai yêu cầu chồng giờ tranh bàn cuối nhận lần lượt một kết quả `201` và một kết quả `409`. Gửi lại cùng khóa trả cùng mã lượt, phiên khách khác nhận `404`, và tổng tiền món được tính từ đơn giá tại backend.
 
 **Đã kiểm tra trên demo công khai**
 
-- **Chatbot Groq** dùng `qwen/qwen3.8-27b` để tư vấn từ thực đơn. Với yêu cầu gợi ý hai món gà dưới 400.000 ₫ mỗi món, cửa sổ chat trả về gà hấp hành gừng 289.000 ₫ và gà nướng muối ớt 239.000 ₫.
+- **Groq** dùng `qwen/qwen3.8-27b`. Đã xác nhận `search_menu` trả về hai món gà và `prepare_booking` tạo nháp hợp lệ.
+- **Đặt tiệc và đánh giá** đã thử từ lúc khách gửi yêu cầu đến khi quản lý duyệt tiệc, công bố rồi ẩn bài đánh giá. [Các bước demo](#demo-nang-cao)
 - **VietQR** tạo và hiển thị mã cọc MBBank 200.000 ₫ kèm nội dung chuyển khoản riêng. Phiên kiểm thử dừng ở bước hiển thị mã QR.
 
-Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
+Demo chạy trên Vercel với React/Vite, FastAPI và PostgreSQL trên Neon. Neon đã áp dụng migration `0006_events_reviews` cho đặt tiệc và đánh giá. Khi triển khai, chọn `frontend` làm Root Directory và đặt `BAE_API_ORIGIN` là origin HTTPS của FastAPI. FastAPI cần `APP_ORIGIN` trùng URL website và `COOKIE_SECURE=1`. [Hướng dẫn tích hợp và triển khai](docs/ai/notes/2026-11-28-chay-mvp.md#cấu-hình-tích-hợp)
 
 <a name="ho-so"></a>
 
