@@ -185,4 +185,4 @@ npm run dev
 
 [Frontend](frontend/) · [Backend](backend/) · [Dữ liệu mẫu](database/seed/) · [Thiết kế API](docs/design/2026-11-28-thiet-ke-api.md) · [ERD](docs/design/2026-11-28-thiet-ke-co-so-du-lieu.md) · [Đề tài gốc](docs/requirements/yeu-cau-de-tai.txt) · [Hồ sơ](docs/README.md)
 
-**Nhóm NOOB** gồm Nguyễn Trường Thi, Phạm Phúc Thiện và Trịnh Viết Mỹ.
+**Nhóm NOOB** gồm Nguyễn Trường Thi (Frontend), Phạm Phúc Thiện (Tester) và Trịnh Viết Mỹ (Backend).
