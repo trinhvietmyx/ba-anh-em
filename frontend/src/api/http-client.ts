@@ -14,6 +14,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function cleanValidationMessage(message: string) {
+  return message.replace(/^Value error,\s*/i, '').trim();
+}
+
+function firstValidationMessage(detail: unknown[]): string | undefined {
+  for (const item of detail) {
+    if (!isRecord(item) || typeof item.msg !== 'string') continue;
+    const message = cleanValidationMessage(item.msg);
+    if (message) return message;
+  }
+  return undefined;
+}
+
 function validationFields(detail: unknown[]): ApiFieldErrors | undefined {
   const fields = new Map<string, string[]>();
   for (const item of detail) {
@@ -33,7 +46,7 @@ function validationFields(detail: unknown[]): ApiFieldErrors | undefined {
 
     const key = path.join('.');
     const messages = fields.get(key) ?? [];
-    messages.push(item.msg);
+    messages.push(cleanValidationMessage(item.msg));
     fields.set(key, messages);
   }
   return fields.size ? Object.fromEntries(fields) : undefined;
@@ -64,6 +77,9 @@ function parseErrorPayload(value: unknown, response: Response) {
           ),
         )
       : undefined;
+  const validationMessage = Array.isArray(value.detail)
+    ? firstValidationMessage(value.detail)
+    : undefined;
 
   return {
     code:
@@ -72,9 +88,10 @@ function parseErrorPayload(value: unknown, response: Response) {
     message:
       typeof value.detail === 'string'
         ? value.detail
-        : typeof value.message === 'string'
-          ? value.message
-          : DEFAULT_ERROR_MESSAGE,
+        : (validationMessage ??
+          (typeof value.message === 'string'
+            ? value.message
+            : DEFAULT_ERROR_MESSAGE)),
     fields,
     traceId: typeof value.traceId === 'string' ? value.traceId : responseTrace,
     retryable:

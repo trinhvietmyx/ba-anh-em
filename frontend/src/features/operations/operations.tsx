@@ -2542,11 +2542,17 @@ export function OpsReports() {
   const granularity: ReportGranularity =
     grouping === 'week' || grouping === 'month' ? grouping : 'day';
   const startError = validDate(start) ? undefined : 'Chọn ngày bắt đầu.';
+  const rangeDays =
+    !startError && validDate(end)
+      ? Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1
+      : 0;
   const endError = !validDate(end)
     ? 'Chọn ngày kết thúc.'
     : !startError && end < start
       ? 'Ngày kết thúc phải từ ngày bắt đầu trở đi.'
-      : undefined;
+      : bookingUsesApi && rangeDays > 366
+        ? 'Khoảng báo cáo tối đa 366 ngày.'
+        : undefined;
   const valid = !startError && !endError;
   const filters = { from: start, to: end, granularity };
   const query = useQuery({
@@ -2656,9 +2662,10 @@ export function OpsReports() {
           onChange={(to) => setParams({ ...filters, to }, { replace: true })}
         />
         {bookingUsesApi && (
-          <label className="field">
+          <label className="field ops-field">
             <span>Nhóm theo</span>
             <select
+              className="input"
               value={granularity}
               onChange={({ target }) =>
                 setParams(

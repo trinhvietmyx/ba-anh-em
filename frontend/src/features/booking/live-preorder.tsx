@@ -315,7 +315,11 @@ function LivePreorderForm({
           },
         );
         setIssues([error.message, ...details]);
-        if (error.status === 422 || error.code === 'PRICE_CHANGED')
+        if (
+          error.status === 422 ||
+          error.code === 'PRICE_CHANGED' ||
+          error.code === 'DISH_UNAVAILABLE'
+        )
           refreshMenu();
         refreshBooking();
       } else {
