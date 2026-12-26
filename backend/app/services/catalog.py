@@ -47,9 +47,18 @@ def save_menu(
     category = catalog.resolve_category(connection, item.categoryId or item.category or "")
     if not category:
         fail(422, "CATEGORY_NOT_FOUND", "Chọn danh mục thực đơn hợp lệ.")
-    if item.image:
-        parsed = urlsplit(item.image)
-        local_image = item.image.startswith("/images/") and "\\" not in item.image
+    image = item.image.strip() if item.image is not None else None
+    if image == "":
+        image = None
+    if image:
+        parsed = urlsplit(image)
+        local_image = (
+            image.startswith("/images/")
+            and "\\" not in image
+            and ".." not in parsed.path.split("/")
+            and not parsed.scheme
+            and not parsed.netloc
+        )
         if not local_image and not (parsed.scheme == "https" and parsed.hostname):
             fail(422, "INVALID_IMAGE", "Ảnh phải là đường dẫn ảnh nội bộ hoặc URL HTTPS.")
     if slug is None:
@@ -69,7 +78,7 @@ def save_menu(
                     category["id"],
                     item.name,
                     item.description,
-                    item.image,
+                    image,
                     item.price,
                     item.available,
                     item.published,
@@ -90,7 +99,7 @@ def save_menu(
                 category["id"],
                 item.name,
                 item.description,
-                item.image,
+                image,
                 item.price,
                 item.available,
                 item.published,

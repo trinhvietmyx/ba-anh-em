@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -47,20 +48,21 @@ PERMISSIONS = {
     "manager": MANAGER_PERMISSIONS,
     "admin": MANAGER_PERMISSIONS | {"staff.manage"},
 }
-STAFF_PATHS = {
-    "/van-hanh",
-    "/van-hanh/dat-cho",
-    "/van-hanh/so-do-ban",
-    "/van-hanh/so-do-ban/danh-muc",
-    "/van-hanh/chuan-bi-bep",
-    "/van-hanh/dat-coc",
-    "/van-hanh/bao-cao",
-    "/van-hanh/tai-khoan",
-    "/van-hanh/thuc-don",
-    "/van-hanh/thuc-don/danh-muc",
-    "/van-hanh/dat-tiec",
-    "/van-hanh/danh-gia",
+STAFF_PATH_PERMISSIONS: dict[str, str | None] = {
+    "/van-hanh": None,
+    "/van-hanh/dat-cho": "reservations.read",
+    "/van-hanh/so-do-ban": "floorplan.read",
+    "/van-hanh/so-do-ban/danh-muc": "menu.write",
+    "/van-hanh/chuan-bi-bep": "kitchen.read",
+    "/van-hanh/dat-coc": "deposits.read",
+    "/van-hanh/bao-cao": "reports.read",
+    "/van-hanh/tai-khoan": "staff.manage",
+    "/van-hanh/thuc-don": "menu.read",
+    "/van-hanh/thuc-don/danh-muc": "menu.read",
+    "/van-hanh/dat-tiec": "events.manage",
+    "/van-hanh/danh-gia": "reviews.manage",
 }
+STAFF_DETAIL_PATH = re.compile(r"^/van-hanh/dat-cho/[A-Za-z0-9_-]+(?P<changes>/doi-huy)?$")
 
 
 def require_permission(session: dict, permission: str) -> None:
@@ -70,8 +72,10 @@ def require_permission(session: dict, permission: str) -> None:
 
 def check_origin(request: Request) -> None:
     origin = request.headers.get("origin")
-    configured = os.getenv("APP_ORIGIN", "").strip().rstrip("/")
-    allowed = {configured} if configured else {"http://127.0.0.1:5173", "http://localhost:5173"}
+    configured = [
+        item.strip().rstrip("/") for item in os.getenv("APP_ORIGIN", "").split(",") if item.strip()
+    ]
+    allowed = set(configured) if configured else {"http://127.0.0.1:5173", "http://localhost:5173"}
     if origin and origin not in allowed:
         fail(403, "ORIGIN_NOT_ALLOWED", "Nguồn yêu cầu không được phép.")
 
@@ -194,7 +198,7 @@ def create_account(connection: Connection, payload: AccountInput, role: str, sta
                 payload.username.lower(),
                 payload.displayName,
                 PASSWORD_HASHER.hash(payload.password),
-                payload.email.strip().lower() if payload.email else None,
+                (payload.email.strip().lower() or None) if payload.email else None,
                 role,
                 status,
             ),
@@ -222,11 +226,34 @@ def authenticate(connection: Connection, payload: LoginInput, *, staff: bool) ->
     return user
 
 
+def _required_staff_permission(path: str) -> tuple[bool, str | None]:
+    normalized = path.rstrip("/") or "/"
+    if normalized in STAFF_PATH_PERMISSIONS:
+        return True, STAFF_PATH_PERMISSIONS[normalized]
+    match = STAFF_DETAIL_PATH.fullmatch(normalized)
+    if match:
+        return True, (
+            "reservations.write_changes" if match.group("changes") else "reservations.read"
+        )
+    return False, None
+
+
 def staff_location(value: str | None, role: str) -> str:
-    path = (value or "").partition("?")[0]
-    if path in STAFF_PATHS:
-        return path
-    return "/van-hanh/chuan-bi-bep" if role == "kitchen" else "/van-hanh/dat-cho"
+    fallback = "/van-hanh/chuan-bi-bep" if role == "kitchen" else "/van-hanh/dat-cho"
+    if not value or len(value) > 512 or "\\" in value or "#" in value:
+        return fallback
+    if any(ord(char) < 33 for char in value):
+        return fallback
+    raw_path, sep, query = value.partition("?")
+    if "%" in raw_path or "." in raw_path:
+        return fallback
+    allowed, permission = _required_staff_permission(raw_path)
+    if not allowed:
+        return fallback
+    if permission is not None and permission not in PERMISSIONS.get(role, ()):
+        return fallback
+    normalized = raw_path.rstrip("/") or "/"
+    return f"{normalized}?{query}" if sep else normalized
 
 
 def close_session(
@@ -284,7 +311,10 @@ def update_staff_account(
         fail(404, "ACCOUNT_NOT_FOUND", "Không tìm thấy tài khoản nhân sự.")
     if row["status"] != "active":
         connection.execute(
-            "UPDATE sessions SET revoked_at = now() WHERE user_id = %s AND revoked_at IS NULL",
+            """
+            UPDATE sessions SET revoked_at = now(), updated_at = now()
+            WHERE user_id = %s AND revoked_at IS NULL
+            """,
             (account_id,),
         )
     return account_view(row)
@@ -305,6 +335,9 @@ def change_password(connection: Connection, session: dict, current: str, new: st
         (PASSWORD_HASHER.hash(new), session["user_id"]),
     )
     connection.execute(
-        "UPDATE sessions SET revoked_at = now() WHERE user_id = %s AND id <> %s",
+        """
+        UPDATE sessions SET revoked_at = now(), updated_at = now()
+        WHERE user_id = %s AND id <> %s AND revoked_at IS NULL
+        """,
         (session["user_id"], session["id"]),
     )

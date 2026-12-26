@@ -87,14 +87,17 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const { pathname, state } = useLocation();
   const path = pathname.replace(/\/+$/, '');
-  const publicMenuNeeded =
-    pagesWithMenu.has(path) ||
-    (path === '/dat-ban' && state?.reviewPreorder === true) ||
-    (!bookingUsesApi && !/^\/van-hanh(?:\/|$)/.test(path));
   const [fixtures] = useState(() =>
     menuUsesApi && bookingUsesApi ? undefined : createMockRestaurantApi(),
   );
   const [draftQuantities, setDraftQuantities] = useState(readDraftQuantities);
+  const isOperationsPath = /^\/van-hanh(?:\/|$)/.test(path);
+  const hasDraftItems = Object.keys(draftQuantities).length > 0;
+  const publicMenuNeeded =
+    pagesWithMenu.has(path) ||
+    (path === '/dat-ban' && state?.reviewPreorder === true) ||
+    (!isOperationsPath && hasDraftItems) ||
+    (!bookingUsesApi && !isOperationsPath);
   useEffect(() => {
     try {
       if (Object.keys(draftQuantities).length)

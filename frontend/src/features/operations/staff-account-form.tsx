@@ -58,8 +58,14 @@ export function EmployeeAccountForm({
     const displayName = String(values.get('displayName') ?? '').trim();
     const username = String(values.get('username') ?? '').trim();
     const password = String(values.get('password') ?? '');
-    if (!displayName || !/^[a-z0-9][a-z0-9._@+-]{2,63}$/i.test(username)) {
-      setError('Nhập họ tên và tên tài khoản hợp lệ.');
+    if (
+      !displayName ||
+      displayName.length > 80 ||
+      !/^[a-z0-9._-]{3,64}$/i.test(username)
+    ) {
+      setError(
+        'Nhập họ tên (tối đa 80 ký tự) và tên tài khoản hợp lệ (chỉ gồm chữ, số, dấu chấm, gạch dưới hoặc gạch ngang).',
+      );
       return;
     }
     if ([...password].length < 15 || [...password].length > 128) {
@@ -102,7 +108,7 @@ export function EmployeeAccountForm({
           name="displayName"
           className="input"
           autoComplete="name"
-          maxLength={120}
+          maxLength={80}
           required
           disabled={busy}
         />
@@ -119,7 +125,9 @@ export function EmployeeAccountForm({
           required
           disabled={busy}
         />
-        <small>3–64 ký tự, không có khoảng trắng hoặc dấu tiếng Việt.</small>
+        <small>
+          3–64 ký tự, gồm chữ không dấu, số và các ký tự ., _, -.
+        </small>
       </label>
       {assignRole && (
         <StaffRoleField role={role} onChange={setRole} disabled={busy} />

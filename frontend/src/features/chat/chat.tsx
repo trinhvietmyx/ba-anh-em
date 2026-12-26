@@ -968,12 +968,12 @@ export function ChatWidget() {
           showBooking(booking, false, true);
         } catch (error) {
           if (error instanceof ApiServiceError && error.status === 404) {
-            if (liveAttempt.current) setLiveRecovery('retry');
+            setLiveRecovery(liveAttempt.current ? 'retry' : 'new');
             say({
               kind: 'warning',
               text: liveAttempt.current
                 ? 'Chưa thấy kết quả. Bạn có thể kiểm tra lại hoặc gửi lại cùng yêu cầu.'
-                : 'Chưa thấy kết quả. Hãy kiểm tra lại trong phiên này trước khi đặt thêm.',
+                : 'Chưa thấy kết quả cho lần gửi trước. Bạn có thể kiểm tra lại hoặc bắt đầu yêu cầu mới.',
             });
           } else if (error instanceof ApiServiceError && error.status === 401) {
             setLiveRecovery('new');
