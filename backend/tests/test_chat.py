@@ -133,6 +133,80 @@ def reply_payload():
     )
 
 
+def test_chat_dish_count_query_uses_groq_and_excludes_king_oyster_mushroom(client, monkeypatch):
+    seen_tool_ids = []
+
+    def provider(url, **kwargs):
+        body = kwargs["json"]
+        request = httpx.Request("POST", url)
+        if body["tool_choice"] == "none":
+            tool_payload = json.loads(body["messages"][-1]["content"])
+            seen_tool_ids.extend(item["id"] for item in tool_payload)
+            return httpx.Response(
+                200,
+                request=request,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "text": "Gợi ý 2 món gà dưới 400.000 đồng.",
+                                        "dishIds": ["ga-nuong-la-chanh", "ga-hap-hanh-gung"],
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                },
+            )
+        message = {
+            "tool_calls": [
+                {
+                    "id": "call_ga",
+                    "type": "function",
+                    "function": {
+                        "name": "search_menu",
+                        "arguments": '{"query":"gà","max_price":400000}',
+                    },
+                }
+            ]
+        }
+        return httpx.Response(200, request=request, json={"choices": [{"message": message}]})
+
+    set_provider(monkeypatch, provider)
+    reply = client.post(
+        "/api/v1/chat/messages",
+        json={"message": "Gợi ý 2 món gà có trong thực đơn dưới 400.000 đồng."},
+        headers=csrf(client),
+    )
+    assert reply.status_code == 201, reply.text
+    result = reply.json()
+    assert result["toolCalls"] == ["search_menu"]
+    assert "nam-dui-ga-xao-sa-ot" not in seen_tool_ids
+    assert len(result["dishes"]) == 2
+    assert all("gà" in dish["name"].lower() for dish in result["dishes"])
+
+
+def test_chat_fallback_respects_dish_count_and_ingredient_when_groq_limited(client, monkeypatch):
+    def rate_limited(url, **kwargs):
+        return httpx.Response(429, request=httpx.Request("POST", url))
+
+    set_provider(monkeypatch, rate_limited)
+    reply = client.post(
+        "/api/v1/chat/messages",
+        json={"message": "Gợi ý 2 món gà có trong thực đơn dưới 400.000 đồng."},
+        headers=csrf(client),
+    )
+    assert reply.status_code == 201, reply.text
+    dishes = reply.json()["dishes"]
+    ids = [item["id"] for item in dishes]
+    assert len(dishes) == 2
+    assert "nam-dui-ga-xao-sa-ot" not in ids
+    assert "dau-hu-chien-sa" not in ids
+    assert all(item["price"] <= 400_000 and "gà" in item["name"].lower() for item in dishes)
+
+
 def test_unconfigured_groq_returns_actionable_failure(client, monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     reply = client.post(

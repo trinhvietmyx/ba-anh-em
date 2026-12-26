@@ -81,12 +81,19 @@ def words(value: str) -> set[str]:
 
 def menu_matches(items: dict[str, Row], body: SearchMenu) -> dict[str, Row]:
     terms = words(body.query) - {"mon", "an", "goi", "y", "cho", "va", "hoac", "duoi", "tim"}
+    exclude_king_oyster = "ga" in terms and not ({"nam", "dui"} & terms)
     ranked = []
     for item in items.values():
         if body.max_price is not None and item["price"] > body.max_price:
             continue
-        name_match = len(terms & words(item["name"] + " " + item["category"]))
-        detail_match = len(terms & words(item["description"]))
+        title = normalize_text(item["name"] + " " + item["category"])
+        detail = normalize_text(item["description"])
+        if exclude_king_oyster:
+            # Tránh khớp nhầm "nấm đùi gà" khi khách hỏi chung về món gà.
+            title = re.sub(r"\bnam dui ga\b", "", title)
+            detail = re.sub(r"\bnam dui ga\b", "", detail)
+        name_match = len(terms & set(re.findall(r"[a-z0-9]+", title)))
+        detail_match = len(terms & set(re.findall(r"[a-z0-9]+", detail)))
         score = 3 * name_match + detail_match
         if score or not terms:
             ranked.append((score, item))
