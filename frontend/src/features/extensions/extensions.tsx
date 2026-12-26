@@ -406,7 +406,8 @@ function DatabaseMenuAdmin() {
     } catch (error) {
       if (
         error instanceof ApiServiceError &&
-        error.code === 'MENU_VERSION_CONFLICT'
+        (error.code === 'VERSION_CONFLICT' ||
+          error.code === 'MENU_VERSION_CONFLICT')
       )
         await menu.refetch();
       if (permissionError(error))
@@ -732,7 +733,7 @@ function DishEditor({
       if (failure instanceof ApiServiceError) {
         setError(
           failure.status === 0
-            ? `${failure.message} Giữ nguyên thông tin rồi bấm Lưu món để kiểm tra lần gửi.`
+            ? `${failure.message} Kiểm tra danh sách thực đơn trước khi lưu lại để tránh tạo trùng.`
             : failure.message,
         );
       } else {
@@ -776,7 +777,7 @@ function DishEditor({
               list="ext-menu-categories"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              maxLength={60}
+              maxLength={80}
               disabled={busy}
               required
             />

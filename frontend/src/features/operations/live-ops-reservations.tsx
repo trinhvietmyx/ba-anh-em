@@ -47,7 +47,11 @@ import {
 } from './live-ops-shared';
 
 const { bookings: bookingsPath, floor: floorPath } = OPS_PATHS;
-const sourceLabels = { web: 'Website', chat: 'Trợ lý AI' };
+const sourceLabels: Record<string, string> = {
+  web: 'Website',
+  chat: 'Trợ lý AI',
+  staff: 'Nhân sự',
+};
 
 export function LiveOpsList() {
   const [params, setParams] = useSearchParams();
@@ -297,8 +301,11 @@ const actionLabels: Record<ServiceEventInput['action'], string> = {
 const historyLabels: Record<string, string> = {
   reservation_created: 'Tạo lượt đặt',
   event_accepted: 'Đã duyệt và phân bàn cho tiệc',
+  preorder_updated: 'Cập nhật món đặt trước',
   preorder_replaced: 'Cập nhật món đặt trước',
+  allocation_changed: 'Đổi bàn',
   allocation_replaced: 'Đổi bàn',
+  kitchen_updated: 'Cập nhật trạng thái bếp',
   hold_expired: 'Hết hạn giữ bàn',
   deposit_verified: 'Đã đối chiếu tiền cọc',
   deposit_exception: 'Khoản cọc cần xử lý',
@@ -590,7 +597,7 @@ function ReservationDetail({
               <textarea
                 className="input"
                 name="note"
-                maxLength={300}
+                maxLength={200}
                 required={reasonRequired}
                 readOnly={write.busy || write.uncertain}
               />

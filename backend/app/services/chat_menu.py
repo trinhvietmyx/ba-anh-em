@@ -28,6 +28,8 @@ AMOUNT = re.compile(
 MEAL_REQUEST = re.compile(
     r"\b(goi y|tu van|nen an|nen goi|len mon|thuc don|chon mon|set mon|combo|an gi|mon gi)\b"
 )
+DISH_COUNT = re.compile(rf"\b({GUEST_NUMBER})\s+mon\b")
+COMBO_EXPLICIT = re.compile(r"\b(combo|set mon|ngan sach|bua an)\b")
 BUDGET_CHANGE = re.compile(r"\b(ngan sach|tam|khoang|toi da|chi|duoi|khong qua)\b")
 RESTRICTION = re.compile(r"\b(di ung|khong an|an chay|an kieng|tranh|nguyen lieu|thanh phan)\b")
 PREVIOUS_DISHES = re.compile(
@@ -78,6 +80,24 @@ MENU_FILLER = {
     "xin",
     "y",
 }
+PRICE_FILLER = {
+    "da",
+    "den",
+    "dong",
+    "duoi",
+    "k",
+    "khoang",
+    "khong",
+    "ngan",
+    "nghin",
+    "qua",
+    "tam",
+    "toi",
+    "tr",
+    "trieu",
+    "tu",
+    "vnd",
+}
 PREFERENCES = {
     "ga",
     "bo",
@@ -121,6 +141,15 @@ def read_party(value: str) -> dict | None:
     return None
 
 
+def read_dish_count(value: str) -> int | None:
+    match = DISH_COUNT.search(value)
+    if match is None:
+        return None
+    token = match[1]
+    count = int(token) if token.isdecimal() else GUEST_COUNTS[token]
+    return max(1, min(5, count)) if count > 0 else None
+
+
 def read_budget(value: str) -> int | None:
     match = AMOUNT.search(value)
     if match is None:
@@ -151,6 +180,12 @@ def meal_preferences(message: str, previous: dict) -> dict | None:
         return None
     keywords = MEAL_REQUEST.sub("", value)
     terms = sorted(term for term in PREFERENCES if re.search(rf"\b{term}\b", keywords))
+    if party is None and not previous.get("party"):
+        # Câu hỏi theo số lượng món hoặc một nhóm nguyên liệu không phải combo bữa ăn.
+        if DISH_COUNT.search(value):
+            return None
+        if terms and not COMBO_EXPLICIT.search(value):
+            return None
     return {
         "party": party or previous.get("party"),
         "maxPrice": budget if budget is not None else previous.get("maxPrice"),
@@ -243,6 +278,7 @@ def fallback_menu_reply(
             "text": "Bạn hỏi nhân viên để xác nhận nguyên liệu và thông tin dị ứng trước khi chọn món.",
             "menuContext": context,
         }
+    requested_count = read_dish_count(question)
     if previous:
         dishes = list(items.values())
         position = next(
@@ -269,7 +305,8 @@ def fallback_menu_reply(
             for item in items.values()
             if re.search(rf"\b{re.escape(normalize_text(item['name']))}\b", question)
         ]
-        terms = words(re.sub(r"\bgoi y\b", "", question)) - MENU_FILLER
+        cleaned = DISH_COUNT.sub("", AMOUNT.sub("", re.sub(r"\bgoi y\b", "", question)))
+        terms = words(cleaned) - MENU_FILLER - PRICE_FILLER
         query = " ".join(sorted(terms))[:100]
         if exact:
             dishes = exact
@@ -282,7 +319,7 @@ def fallback_menu_reply(
                 "text": "Bạn muốn xem món nào, hỏi giá hay đặt bàn? Bạn có thể nhắn tên món hoặc ngày, giờ và số khách.",
                 "menuContext": context,
             }
-    dishes = dishes[:5]
+    dishes = dishes[: requested_count or 5]
     if not dishes:
         return {
             "text": "Mình chưa tìm thấy món đang nhận đặt trước phù hợp. Bạn muốn thử tên món khác không?",

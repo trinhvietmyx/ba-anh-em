@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
@@ -19,6 +20,18 @@ class AccountInput(BaseModel):
     @classmethod
     def clean_name(cls, value: str) -> str:
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def clean_email(cls, value: str | None) -> str | None:
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip().lower()
+        if not cleaned:
+            return None
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", cleaned):
+            raise ValueError("Email không hợp lệ.")
+        return cleaned
 
 
 class StaffAccountInput(AccountInput):

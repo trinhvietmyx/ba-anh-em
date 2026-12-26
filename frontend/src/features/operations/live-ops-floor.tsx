@@ -123,7 +123,7 @@ export function LiveOpsFloor() {
               <option value="">Chọn lượt đặt</option>
               {candidates.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.id} · {entry.guests} khách
+                  {entry.code ?? entry.id} · {entry.guests} khách
                 </option>
               ))}
             </select>

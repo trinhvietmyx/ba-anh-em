@@ -279,7 +279,7 @@ export function StaffAccounts() {
             <p>
               {review.decision === 'approve'
                 ? `${review.name} sẽ có thể đăng nhập với vai trò Nhân viên.`
-                : `Xóa yêu cầu đăng ký của ${review.name}? Nhân viên có thể gửi yêu cầu mới.`}
+                : `Từ chối yêu cầu đăng ký của ${review.name}? Tài khoản này sẽ không thể đăng nhập.`}
             </p>
             {reviewError && <Notice tone="danger">{reviewError}</Notice>}
             <div className="ops-dialog-actions">

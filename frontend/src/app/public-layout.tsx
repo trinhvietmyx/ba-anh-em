@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { CalendarDays, Flame, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { bookingUsesApi } from '../api/booking-api';
 import { ChatWidget } from '../features/chat/chat';
 import { TemporaryBill } from '../features/preorder/temporary-bill';
 import { useRestaurant } from './restaurant-context';
@@ -20,13 +21,14 @@ function Brand() {
   );
 }
 
-const navigationLinks = [
+const navigationLinks: readonly (readonly [string, string, boolean])[] = [
   ['/', 'Trang chủ', false],
   ['/thuc-don', 'Thực đơn', false],
   ['/tra-cuu-dat-cho', 'Tra cứu đặt chỗ', true],
   ['/dat-tiec', 'Đặt tiệc', true],
   ['/danh-gia', 'Đánh giá', true],
-] as const;
+  ...(bookingUsesApi ? ([['/tai-khoan', 'Tài khoản', false]] as const) : []),
+];
 
 function NavigationLinks() {
   const { setExpanded } = useRestaurant();
@@ -103,6 +105,7 @@ export function PublicLayout() {
           <nav aria-label="Liên kết cuối trang">
             <Link to="/thuc-don">Thực đơn</Link>
             <Link to="/dat-ban">Đặt bàn</Link>
+            {bookingUsesApi && <Link to="/tai-khoan">Tài khoản</Link>}
           </nav>
         </div>
       </footer>

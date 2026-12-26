@@ -1,6 +1,98 @@
 from secrets import token_hex
 
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from app.schemas.auth import AccountInput
+from app.schemas.catalog import CategoryInput, MenuInput
+from app.services import auth as auth_service
+from app.services import catalog as catalog_service
+
+
+def test_check_origin_pairs_loopback_aliases_without_weakening_production(monkeypatch):
+    from starlette.requests import Request
+
+    def make_request(origin: str) -> Request:
+        return Request(
+            {"type": "http", "headers": [(b"origin", origin.encode("utf-8"))]}
+        )
+
+    monkeypatch.setenv("APP_ORIGIN", "http://127.0.0.1:5173")
+    auth_service.check_origin(make_request("http://127.0.0.1:5173"))
+    auth_service.check_origin(make_request("http://localhost:5173"))
+    for bad in ("http://evil.example", "http://localhost:9999"):
+        with pytest.raises(HTTPException) as exc:
+            auth_service.check_origin(make_request(bad))
+        assert exc.value.status_code == 403
+
+    monkeypatch.setenv("APP_ORIGIN", "https://ba-anh-em-hutech-demo.vercel.app")
+    auth_service.check_origin(make_request("https://ba-anh-em-hutech-demo.vercel.app"))
+    with pytest.raises(HTTPException) as exc:
+        auth_service.check_origin(make_request("http://localhost:5173"))
+    assert exc.value.status_code == 403
+
+
+def test_category_input_enforces_database_name_limit():
+    valid = CategoryInput(name="A" * 80, slug="danh-muc-hop-le")
+    assert len(valid.name) == 80
+    with pytest.raises(ValidationError):
+        CategoryInput(name="A" * 81, slug="danh-muc-qua-dai")
+
+
+def test_account_input_normalizes_and_validates_email():
+    password = token_hex(12)
+    blank = AccountInput(
+        username="user.one", displayName="Khách hàng", password=password, email="   "
+    )
+    assert blank.email is None
+
+    valid = AccountInput(
+        username="user.two",
+        displayName="Khách hàng",
+        password=password,
+        email="  Test@Example.COM ",
+    )
+    assert valid.email == "test@example.com"
+
+    with pytest.raises(ValidationError):
+        AccountInput(
+            username="user.three",
+            displayName="Khách hàng",
+            password=password,
+            email="not-an-email",
+        )
+
+
+def test_staff_location_preserves_detail_paths_and_respects_role():
+    detail = "/van-hanh/dat-cho/12345678-1234-1234-1234-123456789abc?from=list"
+    changes = "/van-hanh/dat-cho/12345678-1234-1234-1234-123456789abc/doi-huy"
+    assert auth_service.staff_location(detail, "employee") == detail
+    assert auth_service.staff_location(changes, "manager") == changes
+    assert auth_service.staff_location(changes, "employee") == "/van-hanh/dat-cho"
+    assert auth_service.staff_location("/van-hanh/dat-cho", "kitchen") == "/van-hanh/chuan-bi-bep"
+    assert (
+        auth_service.staff_location("/van-hanh/chuan-bi-bep?date=2026-12-25", "kitchen")
+        == "/van-hanh/chuan-bi-bep?date=2026-12-25"
+    )
+    assert auth_service.staff_location("/van-hanh/../admin", "admin") == "/van-hanh/dat-cho"
+
+
+def test_save_menu_rejects_image_path_traversal(monkeypatch):
+    monkeypatch.setattr(catalog_service.catalog, "resolve_category", lambda *_args: {"id": "cat-1"})
+    item = MenuInput(
+        name="Món thử",
+        category="Khai vị",
+        image="/images/../secrets.png",
+        price=50000,
+        available=True,
+        published=True,
+    )
+    with pytest.raises(HTTPException) as failure:
+        catalog_service.save_menu(None, item)  # type: ignore[arg-type]
+    assert failure.value.status_code == 422
+    assert failure.value.headers == {"X-Error-Code": "INVALID_IMAGE"}
 
 
 def test_swagger_lists_the_public_menu():

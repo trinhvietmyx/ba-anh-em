@@ -132,6 +132,13 @@ def open_customer_session(
             """,
             (session["id"], session["expiresAt"], previous["id"]),
         )
+        conn.execute(
+            """
+            UPDATE event_requests SET session_id = %s, updated_at = now()
+            WHERE session_id = %s AND user_id IS NULL
+            """,
+            (session["id"], previous["id"]),
+        )
     return session | {"location": "/", "user": auth.account_view(user)}
 
 
