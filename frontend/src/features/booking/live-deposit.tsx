@@ -88,12 +88,12 @@ function DepositWorkspace({ reservation }: { reservation: string }) {
     } catch (failure) {
       const rejected =
         failure instanceof ApiServiceError &&
-        failure.status >= 400 &&
-        failure.status < 500;
+        ((failure.status >= 400 && failure.status < 500) ||
+          failure.code === 'PAYMENT_UNCONFIGURED');
       if (rejected) {
         attempt.current = undefined;
         setIssueError(failure.message);
-        void booking.refetch();
+        if (failure.status < 500) void booking.refetch();
       } else
         setIssueError(
           'Chưa nhận được mã cọc. Thử lại để đọc kết quả cùng yêu cầu.',

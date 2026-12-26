@@ -77,6 +77,21 @@ test('FastAPI model-level 422 errors preserve readable message', async () => {
   });
 });
 
+test('FastAPI 503 payment unconfigured preserves code and message', async () => {
+  const response = Response.json(
+    { detail: 'Chưa cấu hình VietQR cho website.' },
+    {
+      status: 503,
+      headers: { 'X-Error-Code': 'PAYMENT_UNCONFIGURED' },
+    },
+  );
+  await assert.rejects(readApiResponse(response), {
+    status: 503,
+    code: 'PAYMENT_UNCONFIGURED',
+    message: 'Chưa cấu hình VietQR cho website.',
+  });
+});
+
 test('the production menu adapter reads the real API by default', async (t) => {
   const dish = {
     id: 'dish-1',

@@ -29,11 +29,23 @@ def test_schema(demo_password: str) -> Iterator[str]:
     isolated = url.render_as_string(hide_password=False)
     with psycopg.connect(base, autocommit=True) as connection:
         connection.execute(sql.SQL("CREATE SCHEMA {}").format(identifier))
+        connection.execute(
+            sql.SQL(
+                "CREATE TABLE {}.alembic_version ("
+                "version_num VARCHAR(32) NOT NULL, "
+                "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)"
+                ")"
+            ).format(identifier)
+        )
     try:
         with pytest.MonkeyPatch.context() as environment:
             environment.setenv("DATABASE_URL", isolated)
             command.upgrade(Config("alembic.ini"), "head")
         with psycopg.connect(isolated) as connection:
+            assert connection.execute("SELECT to_regclass(%s)", (f"{schema}.users",)).fetchone()[0]
+            assert connection.execute(
+                "SELECT to_regclass(%s)", (f"{schema}.reservations",)
+            ).fetchone()[0]
             seed(connection, demo_password)
         yield isolated
     finally:

@@ -70,12 +70,21 @@ def require_permission(session: dict, permission: str) -> None:
         fail(403, "FORBIDDEN", "Tài khoản không có quyền thực hiện thao tác này.")
 
 
+def _loopback_aliases(origin: str) -> set[str]:
+    match = re.fullmatch(r"http://(127\.0\.0\.1|localhost)(:\d+)?", origin)
+    if not match:
+        return {origin}
+    port = match.group(2) or ""
+    return {f"http://127.0.0.1{port}", f"http://localhost{port}"}
+
+
 def check_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     configured = [
         item.strip().rstrip("/") for item in os.getenv("APP_ORIGIN", "").split(",") if item.strip()
     ]
-    allowed = set(configured) if configured else {"http://127.0.0.1:5173", "http://localhost:5173"}
+    sources = configured or ["http://127.0.0.1:5173", "http://localhost:5173"]
+    allowed = {alias for item in sources for alias in _loopback_aliases(item)}
     if origin and origin not in allowed:
         fail(403, "ORIGIN_NOT_ALLOWED", "Nguồn yêu cầu không được phép.")
 

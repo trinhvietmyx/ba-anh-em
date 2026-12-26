@@ -11,6 +11,29 @@ from app.services import auth as auth_service
 from app.services import catalog as catalog_service
 
 
+def test_check_origin_pairs_loopback_aliases_without_weakening_production(monkeypatch):
+    from starlette.requests import Request
+
+    def make_request(origin: str) -> Request:
+        return Request(
+            {"type": "http", "headers": [(b"origin", origin.encode("utf-8"))]}
+        )
+
+    monkeypatch.setenv("APP_ORIGIN", "http://127.0.0.1:5173")
+    auth_service.check_origin(make_request("http://127.0.0.1:5173"))
+    auth_service.check_origin(make_request("http://localhost:5173"))
+    for bad in ("http://evil.example", "http://localhost:9999"):
+        with pytest.raises(HTTPException) as exc:
+            auth_service.check_origin(make_request(bad))
+        assert exc.value.status_code == 403
+
+    monkeypatch.setenv("APP_ORIGIN", "https://ba-anh-em-hutech-demo.vercel.app")
+    auth_service.check_origin(make_request("https://ba-anh-em-hutech-demo.vercel.app"))
+    with pytest.raises(HTTPException) as exc:
+        auth_service.check_origin(make_request("http://localhost:5173"))
+    assert exc.value.status_code == 403
+
+
 def test_category_input_enforces_database_name_limit():
     valid = CategoryInput(name="A" * 80, slug="danh-muc-hop-le")
     assert len(valid.name) == 80
