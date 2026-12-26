@@ -19,20 +19,23 @@ Mọi thành viên đọc file này trước khi viết code.
 | Nhánh | Mục đích |
 | --- | --- |
 | `main` | Bản ổn định dùng để nộp và demo |
-| `develop` | Nhánh tích hợp của cả nhóm |
-| `feature/<tên>` | Chức năng mới, ví dụ `feature/login` |
-| `fix/<tên>` | Sửa lỗi, ví dụ `fix/cart-total` |
+| `dev` | Nhánh tích hợp và kiểm thử của cả nhóm |
+| `feature` | Nhánh phát triển chức năng và sửa lỗi |
+
+### Sơ đồ phân nhánh
+
+`feature` → Pull Request / merge vào `dev` → kiểm thử toàn bộ → Pull Request / merge vào `main`.
 
 ### Các bước làm việc
 
-1. Cập nhật `develop`: `git checkout develop && git pull`
-2. Tạo nhánh: `git checkout -b feature/login`
-3. Commit từng phần nhỏ, rồi push nhánh.
-4. Tạo Pull Request vào `develop`.
-5. Ít nhất 1 thành viên khác review rồi mới merge.
-6. Chỉ merge `develop` vào `main` khi đã chạy thử toàn bộ.
+1. Cập nhật `dev` và `feature`: `git checkout dev && git pull`, sau đó `git checkout feature && git pull`.
+2. Đồng bộ thay đổi mới nhất từ `dev` vào `feature` trước khi code (`git merge dev`).
+3. Commit từng phần nhỏ trên `feature`, rồi push lên `origin/feature`.
+4. Tạo Pull Request từ `feature` vào `dev`.
+5. Ít nhất 1 thành viên khác review rồi mới merge vào `dev`.
+6. Sau khi chạy thử toàn bộ trên `dev`, tạo Pull Request từ `dev` vào `main`.
 
-Không push thẳng vào `main` hoặc `develop`. Không `push --force` lên nhánh chung.
+Không push thẳng vào `main` hoặc `dev`. Không `push --force` lên nhánh chung.
 
 ### Commit message
 
