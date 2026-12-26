@@ -3,6 +3,9 @@ from typing import Annotated
 from pydantic import BaseModel, Field, StringConstraints
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+CategoryTitle = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+]
 
 
 class MenuItem(BaseModel):
@@ -47,7 +50,7 @@ class StoredMenuList(BaseModel):
 
 
 class CategoryInput(BaseModel):
-    name: Title
+    name: CategoryTitle
     slug: str = Field(min_length=1, max_length=80, pattern=r"^[a-z0-9-]+$")
     sortOrder: int = Field(default=0, ge=0, le=32767)
     isActive: bool = True

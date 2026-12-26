@@ -49,10 +49,31 @@ test('FastAPI validation paths match the booking form fields', async () => {
   );
   await assert.rejects(readApiResponse(response), {
     status: 422,
+    message: 'Số điện thoại không hợp lệ.',
     fields: {
       'contact.phone': ['Số điện thoại không hợp lệ.'],
       'items.0.quantity': ['Số lượng phải lớn hơn 0.'],
     },
+  });
+});
+
+test('FastAPI model-level 422 errors preserve readable message', async () => {
+  const response = Response.json(
+    {
+      detail: [
+        {
+          loc: ['body'],
+          msg: 'Value error, Chọn ngày và giờ mới.',
+          type: 'value_error',
+        },
+      ],
+    },
+    { status: 422 },
+  );
+  await assert.rejects(readApiResponse(response), {
+    status: 422,
+    message: 'Chọn ngày và giờ mới.',
+    fields: undefined,
   });
 });
 

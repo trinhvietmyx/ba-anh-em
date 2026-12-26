@@ -189,7 +189,7 @@ function CategoryEditor({
               className="input"
               name="name"
               defaultValue={category?.name}
-              maxLength={120}
+              maxLength={80}
               required
               aria-invalid={invalidName || undefined}
               onChange={() => setInvalidName(false)}
