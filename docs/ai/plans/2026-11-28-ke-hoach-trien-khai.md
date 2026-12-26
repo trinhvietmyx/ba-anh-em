@@ -4,7 +4,7 @@
 
 ## Nhân sự và lịch cơ sở
 
-- **TV1 Nguyễn Trường Thi** phụ trách frontend, thiết kế và video. **TV2 Phạm Phúc Thiện** phụ trách QA, yêu cầu và hồ sơ. **TV3 Trịnh Viết Mỹ** phụ trách FastAPI, PostgreSQL và hạ tầng; WBS ghi kiêm PM/SM, tôn chỉ còn chỗ trống PM.
+- **TV1 Nguyễn Trường Thi – Frontend** phụ trách giao diện, thiết kế và video. **TV2 Phạm Phúc Thiện – Tester** phụ trách kiểm thử, yêu cầu và hồ sơ. **TV3 Trịnh Viết Mỹ – Backend** phụ trách FastAPI, PostgreSQL và hạ tầng.
 - Nhóm có ba người, 2,5 ngày/người/Sprint, tương đương 20 giờ/người/Sprint và 480 giờ cho tám Sprint. WBS đã phân đủ 480 giờ cho 52 gói cơ sở và chưa bao gồm cọc, sơ đồ ở mức bắt buộc. Bảng dưới là **đề xuất tái ưu tiên và gộp công việc** để nhóm cân đối, không cộng thêm giờ lên WBS cũ. Các giờ chỉ tính cho người chủ trì; cần tính thời gian phối hợp và review khi nhập MS Project. Giờ thực tế đã dùng và ngày ký M1 chưa rõ.
 - S1 (17–23/11) và S2 (24–30/11) là khảo sát, đặc tả, thiết kế, WBS và M2. Xác minh đầu ra đã có trước khi lập lại thời lượng; M1 trong WBS là 23/11, tôn chỉ nêu 28/11. S3–S8 theo lịch dưới đây, làm bù 26/12 và nghỉ 01/01 theo tôn chỉ.
 - **14/12/2026** là hạn nộp giữa kỳ theo đề gốc. **21/12/2026** giữ làm mốc M4 demo v0.2 nội bộ; lịch trình bày với giảng viên chưa rõ. **11/01/2027** là mốc nội bộ M6/v1.0. **14/01/2027** là hạn nộp chính thức cuối kỳ.
